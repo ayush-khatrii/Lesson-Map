@@ -39,7 +39,7 @@ function postHogConfig() {
       "PostHog Query API credentials are missing or invalid.",
     );
 
-  const origin = URL.parse(host);
+  const origin = URL.canParse(host) ? new URL(host) : null;
   if (
     !origin ||
     origin.protocol !== "https:" ||
