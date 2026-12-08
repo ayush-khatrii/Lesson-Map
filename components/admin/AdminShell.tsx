@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { BrandMark } from "@/components/Brand";
 import { usePathname, useRouter } from "next/navigation";
 import {
   QueryClient,
@@ -203,7 +204,7 @@ function AdminShellContent({
             href={href}
             aria-current={path === href ? "page" : undefined}
             className={cn(
-              "flex h-9 items-center gap-2.5 rounded-md px-3 text-xs font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              "flex h-10 items-center gap-2.5 rounded-md px-3 text-sm font-medium lg:text-base transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               path === href
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
                 : "text-muted-foreground",
@@ -223,7 +224,7 @@ function AdminShellContent({
         <aside
           className={cn(
             "fixed inset-y-0 left-0 z-40 hidden flex-col border-r bg-sidebar transition-[width] duration-150 lg:flex",
-            collapsed ? "w-16" : "w-56",
+            collapsed ? "w-16" : "w-60",
           )}
         >
           <div
@@ -232,22 +233,20 @@ function AdminShellContent({
               collapsed && "justify-center px-0",
             )}
           >
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <BookOpen className="size-4" />
-            </div>
+            <BrandMark />
             {!collapsed && (
               <>
-                <span className="text-sm font-semibold tracking-tight">
+                <span className="text-base font-semibold tracking-tight">
                   LessonMap
                 </span>
-                <span className="ml-auto rounded border px-1 py-0.5 text-[9px] font-medium text-muted-foreground">
+                <span className="ml-auto rounded border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
                   ADMIN
                 </span>
               </>
             )}
           </div>
           {!collapsed && (
-            <p className="px-5 pb-2 pt-5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="px-5 pb-2 pt-5 text-xs lg:text-sm font-medium uppercase tracking-wider text-muted-foreground">
               Business workspace
             </p>
           )}
@@ -259,7 +258,7 @@ function AdminShellContent({
               href="/dashboard"
               title="Creator workspace"
               className={cn(
-                "flex h-9 items-center gap-2 rounded-md px-3 text-xs text-muted-foreground hover:bg-muted",
+                "flex h-9 items-center gap-2 rounded-md px-3 text-xs lg:text-sm text-muted-foreground hover:bg-muted",
                 collapsed && "justify-center px-0",
               )}
             >
@@ -270,7 +269,7 @@ function AdminShellContent({
               variant="ghost"
               size="sm"
               className={cn(
-                "h-9 w-full justify-start text-xs text-muted-foreground",
+                "h-9 w-full justify-start text-xs lg:text-sm text-muted-foreground",
                 collapsed && "justify-center px-0",
               )}
               onClick={toggleSidebar}
@@ -292,13 +291,13 @@ function AdminShellContent({
               collapsed && "justify-center",
             )}
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs lg:text-sm font-semibold">
               {user.name.slice(0, 2).toUpperCase()}
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium">{user.name}</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="truncate text-xs lg:text-sm font-medium">{user.name}</p>
+                <p className="text-xs lg:text-sm text-muted-foreground">
                   {user.role === "SUPER_ADMIN"
                     ? "Super admin"
                     : "Administrator"}
@@ -310,7 +309,7 @@ function AdminShellContent({
         <div
           className={cn(
             "min-h-svh transition-[padding] duration-150",
-            collapsed ? "lg:pl-16" : "lg:pl-56",
+            collapsed ? "lg:pl-16" : "lg:pl-60",
           )}
         >
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-background px-4 sm:px-6">
@@ -328,16 +327,19 @@ function AdminShellContent({
                 </SheetTrigger>
                 <SheetContent side="left" className="w-64 px-0">
                   <SheetHeader className="border-b px-5 pb-4">
-                    <SheetTitle className="text-left text-sm">
-                      LessonMap{" "}
-                      <span className="font-normal text-muted-foreground">
-                        Business
+                    <SheetTitle className="flex items-center gap-2 pr-7 text-left text-base">
+                      <BrandMark />
+                      <span>
+                        LessonMap{" "}
+                        <span className="font-normal text-muted-foreground">
+                          Business
+                        </span>
                       </span>
                     </SheetTitle>
                   </SheetHeader>
                   <div className="pt-4">{links()}</div>
                   <Link
-                    className="mt-8 flex items-center gap-2 px-5 text-xs text-muted-foreground"
+                    className="mt-8 flex items-center gap-2 px-5 text-xs lg:text-sm text-muted-foreground"
                     href="/dashboard"
                   >
                     <ExternalLink className="size-4" />
@@ -345,14 +347,14 @@ function AdminShellContent({
                   </Link>
                 </SheetContent>
               </Sheet>
-              <span className="hidden text-xs text-muted-foreground sm:inline">
+              <span className="hidden text-xs lg:text-sm text-muted-foreground sm:inline">
                 Business
               </span>
               <ChevronRight className="hidden size-3 text-muted-foreground sm:block" />
-              <span className="text-xs font-medium">{current}</span>
+              <span className="text-sm font-medium lg:text-base">{current}</span>
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
-              <span className="mr-2 hidden items-center gap-1.5 text-[11px] text-muted-foreground md:flex">
+              <span className="mr-2 hidden items-center gap-1.5 text-xs lg:text-sm text-muted-foreground md:flex">
                 <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                 Private workspace
               </span>
@@ -381,7 +383,7 @@ function AdminShellContent({
           <section className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6">
             {children}
           </section>
-          <footer className="flex flex-wrap justify-between gap-2 border-t px-6 py-3 text-[10px] text-muted-foreground">
+          <footer className="flex flex-wrap justify-between gap-2 border-t px-6 py-3 text-xs lg:text-sm text-muted-foreground">
             <span>LessonMap · Business dashboard</span>
             <span>Financial amounts include tax · Asia/Kolkata</span>
           </footer>

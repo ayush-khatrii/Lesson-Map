@@ -21,7 +21,7 @@ const tooltipStyle = {
   color: "var(--popover-foreground)",
   border: "1px solid var(--border)",
   borderRadius: 6,
-  fontSize: 12,
+  fontSize: 14,
 };
 
 export function RevenueChart({
@@ -46,11 +46,11 @@ export function RevenueChart({
             tickFormatter={(v) => String(v).slice(5)}
             axisLine={false}
             tickLine={false}
-            minTickGap={30}
-            tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+            minTickGap={36}
+            tick={{ fontSize: 13, fill: "var(--muted-foreground)" }}
           />
           <YAxis
-            width={48}
+            width={56}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) =>
@@ -58,7 +58,7 @@ export function RevenueChart({
                 Number(v) / minorUnitFactor(currency),
               )
             }
-            tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 13, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
             contentStyle={tooltipStyle}
@@ -105,15 +105,15 @@ export function SignupChart({
             tickFormatter={(v) => String(v).slice(5)}
             axisLine={false}
             tickLine={false}
-            minTickGap={30}
-            tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+            minTickGap={36}
+            tick={{ fontSize: 13, fill: "var(--muted-foreground)" }}
           />
           <YAxis
-            width={30}
+            width={42}
             axisLine={false}
             tickLine={false}
             allowDecimals={false}
-            tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 13, fill: "var(--muted-foreground)" }}
           />
           <Tooltip contentStyle={tooltipStyle} />
           <Line
@@ -171,7 +171,7 @@ export function PlanChart({
             <span className="text-xl font-semibold tabular-nums">
               {total.toLocaleString()}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs lg:text-sm text-muted-foreground">
               total users
             </span>
           </div>
@@ -181,7 +181,7 @@ export function PlanChart({
       )}
       <div className="mt-2 space-y-3">
         {data.map((d) => (
-          <div key={d.name} className="flex items-center gap-2 text-xs">
+          <div key={d.name} className="flex items-center gap-2 text-xs lg:text-sm">
             <span
               className="size-2 rounded-sm"
               style={{ background: d.color }}
@@ -190,7 +190,7 @@ export function PlanChart({
             <span className="font-medium tabular-nums">
               {d.value.toLocaleString()}
             </span>
-            <span className="w-10 text-right text-[11px] tabular-nums text-muted-foreground">
+            <span className="min-w-12 text-right text-xs lg:text-sm tabular-nums text-muted-foreground">
               {total ? ((d.value / total) * 100).toFixed(1) : "0"}%
             </span>
           </div>

@@ -1,7 +1,8 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Check, Copy, Loader2, ShieldCheck } from "lucide-react";
+import { Check, Copy, Loader2, ShieldCheck } from "lucide-react";
+import Brand from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,15 +82,14 @@ export function AdminVerify() {
   return (
     <div className="flex min-h-svh items-center justify-center bg-background p-5">
       <div className="w-full max-w-md">
-        <div className="mb-7 flex items-center justify-center gap-2 text-sm font-semibold">
-          <BookOpen className="size-5 text-primary-text" />
-          LessonMap
+        <div className="mb-7 flex justify-center">
+          <Brand />
         </div>
         <div className="rounded-lg border bg-card p-6">
           <div className="mb-4 flex size-10 items-center justify-center rounded-lg border bg-muted">
             <ShieldCheck className="size-5" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight">
+          <h1 className="text-xl font-semibold tracking-tight lg:text-2xl">
             {codes.length
               ? "Save your recovery codes"
               : recovery
@@ -99,21 +99,21 @@ export function AdminVerify() {
                   : "Set up your authenticator"}
           </h1>
           {status.isPending ? (
-            <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+            <p className="mt-4 flex items-center gap-2 text-xs lg:text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
               Checking your account…
             </p>
           ) : status.error ? (
-            <p role="alert" className="mt-4 text-xs text-destructive">
+            <p role="alert" className="mt-4 text-xs lg:text-sm text-destructive">
               {status.error.message}
             </p>
           ) : codes.length ? (
             <>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-sm leading-relaxed lg:text-base text-muted-foreground">
                 Store these somewhere safe. Each code can be used once to
                 recover access. They will not be shown again.
               </p>
-              <div className="my-4 grid gap-2 rounded-md border bg-muted/40 p-3 font-mono text-[11px]">
+              <div className="my-4 grid gap-2 rounded-md border bg-muted/40 p-3 font-mono text-xs lg:text-sm">
                 {codes.map((c) => (
                   <span key={c}>{c}</span>
                 ))}
@@ -130,7 +130,7 @@ export function AdminVerify() {
                 )}
                 Copy recovery codes
               </Button>
-              <label className="my-5 flex items-center gap-2 text-xs">
+              <label className="my-5 flex items-center gap-2 text-xs lg:text-sm">
                 <input
                   type="checkbox"
                   checked={saved}
@@ -149,7 +149,7 @@ export function AdminVerify() {
             </>
           ) : (
             <>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-sm leading-relaxed lg:text-base text-muted-foreground">
                 {recovery
                   ? "Enter an unused recovery code. Recovery signs out all admin sessions and requires a new authenticator setup."
                   : status.data?.enrolled
@@ -177,11 +177,11 @@ export function AdminVerify() {
                           height={240}
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs lg:text-sm text-muted-foreground">
                         Scan the QR code, or add this setup key manually:
                       </p>
                       <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-2">
-                        <code className="min-w-0 flex-1 break-all text-[11px]">
+                        <code className="min-w-0 flex-1 break-all text-xs lg:text-sm">
                           {setup.secret}
                         </code>
                         <Button
@@ -224,7 +224,7 @@ export function AdminVerify() {
               )}
               {status.data?.enrolled && (
                 <button
-                  className="mt-4 text-xs text-muted-foreground underline underline-offset-4"
+                  className="mt-4 text-xs lg:text-sm text-muted-foreground underline underline-offset-4"
                   disabled={pending}
                   onClick={() => {
                     setRecovery(!recovery);
@@ -240,7 +240,7 @@ export function AdminVerify() {
             </>
           )}
           {error && (
-            <p role="alert" className="mt-4 text-xs text-destructive">
+            <p role="alert" className="mt-4 text-xs lg:text-sm text-destructive">
               {error}
             </p>
           )}
@@ -248,7 +248,7 @@ export function AdminVerify() {
         <Button
           variant="ghost"
           size="sm"
-          className="mt-3 w-full text-xs text-muted-foreground"
+          className="mt-3 w-full text-xs lg:text-sm text-muted-foreground"
           onClick={async () => {
             try {
               await adminFetch("/api/admin/security/logout", {

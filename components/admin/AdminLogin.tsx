@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { BookOpen, Loader2, ShieldCheck } from "lucide-react";
+import { Loader2, ShieldCheck } from "lucide-react";
+import Brand from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,22 +45,18 @@ export function AdminLogin({ configured }: { configured: boolean }) {
   return (
     <div className="flex min-h-svh items-center justify-center bg-background p-5">
       <div className="w-full max-w-sm">
-        <Link
-          href="/"
-          className="mb-8 flex items-center justify-center gap-2 text-sm font-semibold"
-        >
-          <BookOpen className="size-5 text-primary-text" />
-          LessonMap
-        </Link>
+        <div className="mb-8 flex justify-center">
+          <Brand />
+        </div>
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <div className="mb-6">
             <div className="mb-4 flex size-10 items-center justify-center rounded-lg border bg-muted">
               <ShieldCheck className="size-5" />
             </div>
-            <h1 className="text-xl font-semibold tracking-tight">
+            <h1 className="text-xl font-semibold tracking-tight lg:text-2xl">
               Business sign-in
             </h1>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-sm leading-relaxed lg:text-base text-muted-foreground">
               Sign in to your private business workspace. Access is limited to
               approved administrators.
             </p>
@@ -67,7 +64,7 @@ export function AdminLogin({ configured }: { configured: boolean }) {
           {!configured && (
             <p
               role="alert"
-              className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive"
+              className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-xs lg:text-sm text-destructive"
             >
               Administrator access is not configured yet. Contact the
               application owner.
@@ -82,6 +79,7 @@ export function AdminLogin({ configured }: { configured: boolean }) {
                   name="email"
                   type="email"
                   autoComplete="username"
+                  className="lg:text-base"
                   placeholder="you@company.com"
                   required
                 />
@@ -93,6 +91,7 @@ export function AdminLogin({ configured }: { configured: boolean }) {
                   name="password"
                   type="password"
                   autoComplete="current-password"
+                  className="lg:text-base"
                   required
                 />
               </div>
@@ -103,16 +102,16 @@ export function AdminLogin({ configured }: { configured: boolean }) {
             </fieldset>
           </form>
           {error && (
-            <p role="alert" className="mt-4 text-xs text-destructive">
+            <p role="alert" className="mt-4 text-xs lg:text-sm text-destructive">
               {error}
             </p>
           )}
-          <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-            <ShieldCheck className="size-3.5" />
+          <p className="mt-5 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <ShieldCheck className="size-4 shrink-0" />
             Authenticator verification follows sign-in
           </p>
         </div>
-        <p className="mt-5 text-center text-xs text-muted-foreground">
+        <p className="mt-5 text-center text-xs lg:text-sm text-muted-foreground">
           <Link href="/dashboard" className="underline underline-offset-4">
             Return to creator workspace
           </Link>

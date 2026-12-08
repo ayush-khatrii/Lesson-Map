@@ -67,7 +67,7 @@ export function ContentView() {
                 name="q"
                 placeholder="Search course or creator…"
                 defaultValue={params.get("q") ?? ""}
-                className="w-60 pl-8 text-xs"
+                className="w-60 pl-8 text-xs lg:text-sm"
               />
             </div>
             <Button size="sm" variant="outline">
@@ -101,7 +101,7 @@ export function ContentView() {
           )}
         </div>
         {query.isRefetchError && query.data && (
-          <p role="status" className="text-xs text-destructive">
+          <p role="status" className="text-xs lg:text-sm text-destructive">
             Could not refresh. Showing the last loaded results.
           </p>
         )}
@@ -156,7 +156,7 @@ export function ContentView() {
                         </td>
                         <td>
                           <p>{c.name}</p>
-                          <p className="mt-1 text-[11px] text-muted-foreground">
+                          <p className="mt-1 text-xs lg:text-sm text-muted-foreground">
                             {c.email}
                           </p>
                         </td>

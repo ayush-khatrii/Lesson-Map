@@ -90,18 +90,18 @@ function TrafficTrend({
             dataKey="date"
             axisLine={false}
             tickLine={false}
-            minTickGap={30}
+            minTickGap={36}
             tickFormatter={(value: string) =>
               hourly ? value.slice(11) : value.slice(5)
             }
-            tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 13, fill: "var(--muted-foreground)" }}
           />
           <YAxis
-            width={42}
+            width={52}
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
-            tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 13, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
             contentStyle={{
@@ -109,10 +109,10 @@ function TrafficTrend({
               color: "var(--popover-foreground)",
               border: "1px solid var(--border)",
               borderRadius: 6,
-              fontSize: 12,
+              fontSize: 14,
             }}
           />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Legend wrapperStyle={{ fontSize: 14 }} />
           <Line
             dataKey="visitors"
             name="Visitors"
@@ -168,7 +168,7 @@ function Funnel({
             },
           ].map(({ label, count, width }) => (
             <div key={label} className="space-y-1.5">
-              <div className="flex justify-between gap-3 text-xs">
+              <div className="flex justify-between gap-3 text-xs lg:text-sm">
                 <span>{label}</span>
                 <span className="font-medium tabular-nums">
                   {integer(count)}
@@ -182,7 +182,7 @@ function Funnel({
               </div>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs lg:text-sm text-muted-foreground">
             {percentage.toFixed(1)}% converted
           </p>
         </div>
@@ -256,7 +256,7 @@ function AnalyticsResults({ data }: { data: PostHogAnalytics }) {
           return (
             <Panel key={key} title={title}>
               {rows.length ? (
-                <ul className="divide-y text-xs">
+                <ul className="divide-y text-xs lg:text-sm">
                   {rows.map(({ label, total }) => (
                     <li
                       key={label}
@@ -417,7 +417,7 @@ export function PostHogAnalyticsView() {
             );
           }}
         >
-          <SelectTrigger aria-label="Analytics period" className="w-40">
+          <SelectTrigger aria-label="Analytics period" className="w-40 lg:text-base">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -440,7 +440,7 @@ export function PostHogAnalyticsView() {
               max={today}
               required
               defaultValue={from}
-              className="w-36 text-xs"
+              className="w-40 md:text-sm"
             />
             <Input
               aria-label="End date"
@@ -449,7 +449,7 @@ export function PostHogAnalyticsView() {
               max={today}
               required
               defaultValue={to}
-              className="w-36 text-xs"
+              className="w-40 md:text-sm"
             />
             <Button type="submit" size="sm" variant="secondary">
               Apply
@@ -458,12 +458,12 @@ export function PostHogAnalyticsView() {
         )}
       </div>
       {dateError && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-xs lg:text-sm text-destructive">
           {dateError}
         </p>
       )}
       {query.isRefetchError && query.data && (
-        <p role="status" className="text-xs text-destructive">
+        <p role="status" className="text-xs lg:text-sm text-destructive">
           Could not refresh. Showing the last loaded results.
         </p>
       )}

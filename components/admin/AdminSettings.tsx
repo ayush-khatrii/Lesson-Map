@@ -135,7 +135,7 @@ export function AdminSettings() {
         description="Manage dashboard access, authenticator recovery, and administrative activity."
       />
       {query.isRefetchError && query.data && (
-        <p role="status" className="text-xs text-destructive">
+        <p role="status" className="text-xs lg:text-sm text-destructive">
           Could not refresh. Showing the last loaded results.
         </p>
       )}
@@ -170,19 +170,19 @@ export function AdminSettings() {
                             <p className="font-medium">
                               {m.name}
                               {m.userId === query.data!.currentUserId && (
-                                <span className="ml-1 text-[10px] text-muted-foreground">
+                                <span className="ml-1 text-xs lg:text-sm text-muted-foreground">
                                   (you)
                                 </span>
                               )}
                             </p>
-                            <p className="mt-1 text-[11px] text-muted-foreground">
+                            <p className="mt-1 text-xs lg:text-sm text-muted-foreground">
                               {m.email}
                             </p>
                           </td>
                           <td>
                             <Badge
                               variant="outline"
-                              className="text-[10px] font-normal"
+                              className="text-xs lg:text-sm font-normal"
                             >
                               {m.role === "SUPER_ADMIN"
                                 ? "Super admin"
@@ -195,7 +195,7 @@ export function AdminSettings() {
                           <td>
                             <Badge
                               variant={m.active ? "secondary" : "outline"}
-                              className="text-[10px] font-normal"
+                              className="text-xs lg:text-sm font-normal"
                             >
                               {m.active ? "Active" : "Revoked"}
                             </Badge>
@@ -207,7 +207,7 @@ export function AdminSettings() {
                                 <Button
                                   size="sm"
                                   variant="ghost"
-                                  className="h-7 text-[11px] text-destructive"
+                                  className="h-7 text-xs lg:text-sm text-destructive"
                                   onClick={() => {
                                     setError("");
                                     setRevoke(m);
@@ -236,7 +236,7 @@ export function AdminSettings() {
                           required
                           placeholder="teammate@company.com"
                           autoComplete="off"
-                          className="min-w-48 flex-1 text-xs"
+                          className="min-w-48 flex-1 text-xs lg:text-sm"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                         />
@@ -249,20 +249,20 @@ export function AdminSettings() {
                           Grant access
                         </Button>
                       </div>
-                      <p className="text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="text-xs lg:text-sm leading-relaxed text-muted-foreground">
                         Administrators can view customer and revenue data. They
                         must already have a LessonMap account and complete
                         authenticator setup.
                       </p>
                       {error && !revoke && !recoveryOpen && (
-                        <p role="alert" className="text-xs text-destructive">
+                        <p role="alert" className="text-xs lg:text-sm text-destructive">
                           {error}
                         </p>
                       )}
                       {success && (
                         <p
                           role="status"
-                          className="text-xs text-emerald-600 dark:text-emerald-400"
+                          className="text-xs lg:text-sm text-emerald-600 dark:text-emerald-400"
                         >
                           {success}
                         </p>
@@ -281,15 +281,15 @@ export function AdminSettings() {
                       <ShieldCheck className="size-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium">
+                      <p className="text-xs lg:text-sm font-medium">
                         Authenticator enabled
                       </p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs lg:text-sm text-muted-foreground">
                         Required at every admin sign-in.
                       </p>
                     </div>
                   </div>
-                  <div className="space-y-2 border-t pt-4 text-[11px] text-muted-foreground">
+                  <div className="space-y-2 border-t pt-4 text-xs lg:text-sm text-muted-foreground">
                     <p>Sessions end after eight hours.</p>
                     <p>
                       The workspace locks after 30 minutes without activity.
@@ -301,7 +301,7 @@ export function AdminSettings() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full text-xs"
+                    className="w-full text-xs lg:text-sm"
                     onClick={() => {
                       setRecoveryOpen(true);
                       setCodes([]);
@@ -371,7 +371,7 @@ export function AdminSettings() {
             </DialogDescription>
           </DialogHeader>
           {error && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-xs lg:text-sm text-destructive">
               {error}
             </p>
           )}
@@ -417,7 +417,7 @@ export function AdminSettings() {
           </DialogHeader>
           {codes.length ? (
             <>
-              <div className="grid gap-2 rounded-md border bg-muted/40 p-3 font-mono text-[11px]">
+              <div className="grid gap-2 rounded-md border bg-muted/40 p-3 font-mono text-xs lg:text-sm">
                 {codes.map((c) => (
                   <span key={c}>{c}</span>
                 ))}
@@ -474,7 +474,7 @@ export function AdminSettings() {
             </form>
           )}
           {error && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-xs lg:text-sm text-destructive">
               {error}
             </p>
           )}

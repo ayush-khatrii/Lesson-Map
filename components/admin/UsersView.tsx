@@ -199,7 +199,7 @@ export function UsersView() {
                 placeholder="Search name or email…"
                 name="q"
                 defaultValue={params.get("q") ?? ""}
-                className="w-56 pl-8 text-xs sm:w-64"
+                className="w-56 pl-8 text-xs lg:text-sm sm:w-64"
               />
             </div>
             <Button size="sm" variant="outline">
@@ -213,7 +213,7 @@ export function UsersView() {
                   <SlidersHorizontal className="size-3.5" />
                   Filters
                   {active > 0 && (
-                    <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">
+                    <span className="rounded bg-primary px-1.5 py-0.5 text-xs lg:text-sm text-primary-foreground">
                       {active}
                     </span>
                   )}
@@ -222,7 +222,7 @@ export function UsersView() {
               <SheetContent className="w-full overflow-y-auto sm:max-w-sm">
                 <SheetHeader>
                   <SheetTitle className="text-base">Filter users</SheetTitle>
-                  <SheetDescription className="text-xs">
+                  <SheetDescription className="text-xs lg:text-sm">
                     Combine filters to inspect a specific audience.
                   </SheetDescription>
                 </SheetHeader>
@@ -285,7 +285,7 @@ export function UsersView() {
                       defaultValue={params.get("joinedTo") ?? ""}
                     />
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs lg:text-sm text-muted-foreground">
                     Signup dates use Asia/Kolkata.
                   </p>
                   <Button className="w-full">Apply filters</Button>
@@ -303,7 +303,7 @@ export function UsersView() {
                 align="end"
                 className="max-h-96 overflow-y-auto"
               >
-                <DropdownMenuLabel className="text-xs">
+                <DropdownMenuLabel className="text-xs lg:text-sm">
                   Visible columns
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -314,7 +314,7 @@ export function UsersView() {
                     disabled={c.key === "name" || c.key === "email"}
                     onCheckedChange={() => toggle(c.key)}
                     onSelect={(e) => e.preventDefault()}
-                    className="text-xs"
+                    className="text-xs lg:text-sm"
                   >
                     {c.label}
                   </DropdownMenuCheckboxItem>
@@ -329,14 +329,14 @@ export function UsersView() {
             )}
           </div>
         </div>
-        <div className="flex items-center justify-between border-b px-4 py-2.5 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs lg:text-sm text-muted-foreground">
           <span>Users</span>
           <span>
             {query.data ? `${integer(query.data.total)} users` : "Loading…"}
           </span>
         </div>
         {query.isRefetchError && query.data && (
-          <p role="status" className="text-xs text-destructive">
+          <p role="status" className="text-xs lg:text-sm text-destructive">
             Could not refresh. Showing the last loaded results.
           </p>
         )}

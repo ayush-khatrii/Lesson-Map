@@ -53,7 +53,7 @@ export function BusinessOverview() {
         }
       />
       {query.isRefetchError && query.data && (
-        <p role="status" className="text-xs text-destructive">
+        <p role="status" className="text-xs lg:text-sm text-destructive">
           Could not refresh. Showing the last loaded results.
         </p>
       )}
@@ -67,7 +67,7 @@ export function BusinessOverview() {
             {billing?.error && (
               <div
                 role="status"
-                className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-700 dark:text-amber-400"
+                className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs lg:text-sm text-amber-700 dark:text-amber-400"
               >
                 {billing.error}
               </div>
@@ -153,7 +153,7 @@ export function BusinessOverview() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 text-[11px]"
+                      className="h-7 text-xs lg:text-sm"
                       asChild
                     >
                       <Link href="/dashboard/admin/revenue">
@@ -166,7 +166,7 @@ export function BusinessOverview() {
                   {billingQuery.isPending ? (
                     <div
                       role="status"
-                      className="flex h-64 items-center justify-center text-xs text-muted-foreground"
+                      className="flex h-64 items-center justify-center text-xs lg:text-sm text-muted-foreground"
                     >
                       Loading collections…
                     </div>
@@ -176,11 +176,11 @@ export function BusinessOverview() {
                       currency={billing.currency}
                     />
                   ) : (
-                    <div className="flex h-64 items-center justify-center text-xs text-muted-foreground">
+                    <div className="flex h-64 items-center justify-center text-xs lg:text-sm text-muted-foreground">
                       Financial reporting is unavailable.
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center gap-4 border-t px-4 py-3 text-[11px] text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-4 border-t px-4 py-3 text-xs lg:text-sm text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <span className="size-2 rounded-sm bg-chart-1" />
                       Collected
@@ -225,7 +225,7 @@ export function BusinessOverview() {
                 description="Signals that help prioritize your next action"
               >
                 <dl className="divide-y px-4">
-                  <div className="flex items-center justify-between py-3 text-xs">
+                  <div className="flex items-center justify-between py-3 text-xs lg:text-sm">
                     <dt className="text-muted-foreground">
                       Users with courses
                     </dt>
@@ -236,7 +236,7 @@ export function BusinessOverview() {
                       </span>
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between py-3 text-xs">
+                  <div className="flex items-center justify-between py-3 text-xs lg:text-sm">
                     <dt className="text-muted-foreground">
                       Scheduled cancellations · current
                     </dt>
@@ -244,7 +244,7 @@ export function BusinessOverview() {
                       {integer(data.totals.cancelling)}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between py-3 text-xs">
+                  <div className="flex items-center justify-between py-3 text-xs lg:text-sm">
                     <dt className="text-muted-foreground">
                       Failed payments · period
                     </dt>
@@ -252,7 +252,7 @@ export function BusinessOverview() {
                       {billing?.current ? integer(billing.current.failed) : "—"}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between py-3 text-xs">
+                  <div className="flex items-center justify-between py-3 text-xs lg:text-sm">
                     <dt className="text-muted-foreground">
                       Payment success · period
                     </dt>
@@ -262,7 +262,7 @@ export function BusinessOverview() {
                         : "—"}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between py-3 text-xs">
+                  <div className="flex items-center justify-between py-3 text-xs lg:text-sm">
                     <dt className="text-muted-foreground">Refunds · period</dt>
                     <dd className="font-medium tabular-nums">
                       {billing?.current

@@ -35,7 +35,7 @@ import { minorUnitFactor } from "@/lib/admin/financial";
 import { percentageChange, dateKey } from "@/lib/admin/filters";
 
 export const selectClass =
-  "h-9 rounded-md border border-input bg-background px-2.5 text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50";
+  "h-9 rounded-md border border-input bg-background px-2.5 text-xs lg:text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50";
 export function useAdminParams() {
   const pathname = usePathname(),
     params = useSearchParams();
@@ -119,8 +119,8 @@ export function PageHeading({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        <h1 className="text-xl font-semibold tracking-tight lg:text-2xl">{title}</h1>
+        <p className="mt-1 text-sm text-muted-foreground lg:text-base">{description}</p>
       </div>
       <div className="flex items-center gap-2">{children}</div>
     </div>
@@ -149,9 +149,9 @@ export function Panel({
       {title && (
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold">{title}</h2>
+            <h2 className="text-sm font-semibold lg:text-base">{title}</h2>
             {description && (
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-xs lg:text-sm text-muted-foreground">
                 {description}
               </p>
             )}
@@ -185,13 +185,13 @@ export function Metric({
   return (
     <Card className="gap-0 rounded-lg p-4 shadow-none">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="text-xs lg:text-sm font-medium text-muted-foreground">{label}</p>
         <span className="text-muted-foreground [&_svg]:size-4">{icon}</span>
       </div>
       <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">
         {value}
       </p>
-      <div className="mt-2 flex min-h-4 flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+      <div className="mt-2 flex min-h-4 flex-wrap items-center gap-1.5 text-xs lg:text-sm text-muted-foreground">
         {change !== null && (
           <span
             className={`inline-flex items-center gap-0.5 font-medium ${typeof change === "number" && change < 0 ? "text-destructive" : "text-emerald-600 dark:text-emerald-400"}`}
@@ -212,7 +212,7 @@ export function Metric({
 export function Bool({ value }: { value: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 text-xs ${value ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}
+      className={`inline-flex items-center gap-1 text-xs lg:text-sm ${value ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}
     >
       {value ? <Check className="size-3.5" /> : <X className="size-3" />}
       {value ? "Yes" : "No"}
@@ -248,7 +248,7 @@ export function ErrorState({
         <TriangleAlert className="size-5 text-destructive" />
         <div className="flex-1">
           <p className="text-sm font-medium">Unable to load this view</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs lg:text-sm text-muted-foreground">
             {error instanceof Error ? error.message : "Please try again."}
           </p>
         </div>
@@ -285,7 +285,7 @@ export function Pager({
   const { set } = useAdminParams();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-xs lg:text-sm text-muted-foreground">
       <span>
         {integer(total)} results · Page {page} of {pages}
       </span>
@@ -400,16 +400,16 @@ export function ReportToolbar({
               name="from"
               aria-label="Start date"
               required
-              className="w-36 text-xs"
+              className="w-40 md:text-sm"
               defaultValue={params.get("from") ?? ""}
             />
-            <span className="text-xs text-muted-foreground">to</span>
+            <span className="text-xs lg:text-sm text-muted-foreground">to</span>
             <Input
               type="date"
               name="to"
               aria-label="End date"
               required
-              className="w-36 text-xs"
+              className="w-40 md:text-sm"
               defaultValue={params.get("to") ?? ""}
             />
             <Button size="sm" variant="secondary">
@@ -419,7 +419,7 @@ export function ReportToolbar({
         )}
       </div>
       <div className="flex items-center gap-3">
-        <span className="hidden text-[11px] text-muted-foreground sm:inline">
+        <span className="hidden text-xs lg:text-sm text-muted-foreground sm:inline">
           Asia/Kolkata · Compared with prior period
         </span>
         <Button
@@ -438,7 +438,7 @@ export function ReportToolbar({
 export function TableFrame({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-xs [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-3 [&_th]:font-medium [&_th]:text-muted-foreground [&_td]:whitespace-nowrap [&_td]:px-4 [&_td]:py-3 [&_tbody_tr]:border-t [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
+      <table className="w-full text-left text-xs lg:text-sm [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-3 [&_th]:font-medium [&_th]:text-muted-foreground [&_td]:whitespace-nowrap [&_td]:px-4 [&_td]:py-3 [&_tbody_tr]:border-t [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
         {children}
       </table>
     </div>
@@ -516,7 +516,7 @@ export function useFreshAction() {
             required
           />
           {error && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-xs lg:text-sm text-destructive">
               {error}
             </p>
           )}

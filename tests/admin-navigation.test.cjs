@@ -33,6 +33,20 @@ function load(file, overrides = {}, globals = {}) {
   return module.exports;
 }
 
+function loadBrand() {
+  return load("components/Brand.tsx", {
+    "next/image": {
+      __esModule: true,
+      default: ({ preload, ...props }) => React.createElement("img", props),
+    },
+    "next/link": {
+      __esModule: true,
+      default: (props) => React.createElement("a", props),
+    },
+    "@/lib/site": { SITE_NAME: "LessonMap" },
+  });
+}
+
 test("admin filters update the report URL immediately without a server navigation", () => {
   let url = new URL("https://lessonmap.org/dashboard/admin/users?page=3&q=old");
   const replacements = [];
@@ -99,11 +113,14 @@ test("admin sidebar links prefetch routes and report data before navigation", ()
     "@/lib/admin/client": {},
     "@/lib/utils": { cn: (...values) => values.filter(Boolean).join(" ") },
     "@/components/ThemeToggle": { __esModule: true, default: () => null },
+    "@/components/Brand": loadBrand(),
   });
-  renderToStaticMarkup(React.createElement(AdminShell, {
+  const html = renderToStaticMarkup(React.createElement(AdminShell, {
     user: { id: "admin", name: "Admin", email: "admin@example.com", role: "ADMIN" },
     children: "Report",
   }));
+  assert.match(html, /<aside[\s\S]+src="\/logo-2\.png"/);
+  assert.match(html, /lg:text-base[^"]*"[^>]*>Overview/);
   const navigation = links.filter(link => link.href.startsWith("/dashboard/admin"));
   for (const link of navigation) {
     assert.equal(link.prefetch, true, link.href);
@@ -116,6 +133,17 @@ test("admin sidebar links prefetch routes and report data before navigation", ()
   }
   assert.equal(routes.length, 6);
   assert.deepEqual(reports.map(options => options.resource), ["overview", "users", "content", "analytics", "revenue", "access"]);
+});
+
+test("admin sign-in renders the original LessonMap brand", () => {
+  const { AdminLogin } = load("components/admin/AdminLogin.tsx", {
+    "@/components/Brand": loadBrand(),
+    "@/lib/admin/client": {},
+  });
+  const html = renderToStaticMarkup(React.createElement(AdminLogin, { configured: true }));
+  assert.match(html, /aria-label="LessonMap home"/);
+  assert.match(html, /src="\/logo-2\.png"/);
+  assert.match(html, /Business sign-in/);
 });
 
 test("admin loading UI streams inside the shell while page authorization is pending", { timeout: 10000 }, async (t) => {

@@ -44,7 +44,7 @@ export function RevenueView() {
         onRefresh={() => void query.refresh().catch(() => {})}
       />
       {query.isRefetchError && query.data && (
-        <p role="status" className="text-xs text-destructive">
+        <p role="status" className="text-xs lg:text-sm text-destructive">
           Could not refresh. Showing the last loaded results.
         </p>
       )}
@@ -58,7 +58,7 @@ export function RevenueView() {
             {data.error && (
               <div
                 role="status"
-                className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-700 dark:text-amber-400"
+                className="rounded-md border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs lg:text-sm text-amber-700 dark:text-amber-400"
               >
                 {data.error}
               </div>
@@ -123,7 +123,7 @@ export function RevenueView() {
                     const total = data.current?.gross ?? 0;
                     return (
                       <div key={plan.name}>
-                        <div className="mb-2 flex items-center justify-between text-xs">
+                        <div className="mb-2 flex items-center justify-between text-xs lg:text-sm">
                           <span className="text-muted-foreground">
                             {plan.name}
                           </span>
@@ -142,12 +142,12 @@ export function RevenueView() {
                       </div>
                     );
                   })}
-                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="text-xs lg:text-sm leading-relaxed text-muted-foreground">
                     Net collections are payments less refunds, including tax.
                     Fees and business expenses are not deducted.
                   </p>
                   {data.fetchedAt && (
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs lg:text-sm text-muted-foreground">
                       Updated {displayDate(data.fetchedAt)}
                       {data.stale ? " · Last complete result" : ""}
                     </p>
@@ -170,7 +170,7 @@ export function RevenueView() {
                     <Input
                       aria-label="Search payment customers"
                       placeholder="Search name or email…"
-                      className="w-60 pl-8 text-xs"
+                      className="w-60 pl-8 text-xs lg:text-sm"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
@@ -224,7 +224,7 @@ export function RevenueView() {
                         </td>
                         <td>
                           <p className="font-medium">{p.name}</p>
-                          <p className="mt-1 text-[11px] text-muted-foreground">
+                          <p className="mt-1 text-xs lg:text-sm text-muted-foreground">
                             {p.email}
                           </p>
                         </td>
@@ -236,7 +236,7 @@ export function RevenueView() {
                             variant={
                               p.status === "succeeded" ? "secondary" : "outline"
                             }
-                            className={`text-[10px] ${p.status === "failed" ? "text-destructive" : ""}`}
+                            className={`text-xs lg:text-sm ${p.status === "failed" ? "text-destructive" : ""}`}
                           >
                             {p.status}
                           </Badge>
