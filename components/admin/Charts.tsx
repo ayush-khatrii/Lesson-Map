@@ -140,7 +140,7 @@ export function PlanChart({
   professional: number;
 }) {
   const data = [
-    { name: "Free", value: free, color: "var(--muted-foreground)" },
+    { name: "Free", value: free, color: "var(--chart-3)" },
     { name: "Creator", value: creator, color: "var(--chart-1)" },
     { name: "Professional", value: professional, color: "var(--chart-2)" },
   ];

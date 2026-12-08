@@ -1,5 +1,11 @@
 "use client";
-import { useRef, useState, type ReactNode, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type FormEvent,
+} from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   keepPreviousData,
@@ -105,6 +111,33 @@ export function displayDate(value: string) {
     month: "short",
     year: "numeric",
   }).format(new Date(value));
+}
+
+const createdAtFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kolkata",
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h12",
+});
+
+export function CreatedAt({ value }: { value: string }) {
+  const parts = Object.fromEntries(
+    createdAtFormat
+      .formatToParts(new Date(value))
+      .map(({ type, value }) => [type, value]),
+  );
+  return (
+    <time
+      dateTime={value}
+      className="whitespace-nowrap tabular-nums"
+      title="Asia/Kolkata"
+    >
+      {`${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute} ${parts.dayPeriod.toUpperCase()}`}
+    </time>
+  );
 }
 
 export function PageHeading({
@@ -436,12 +469,81 @@ export function ReportToolbar({
   );
 }
 export function TableFrame({ children }: { children: ReactNode }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const table = useRef<HTMLTableElement>(null);
+  const [scroll, setScroll] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const node = viewport.current;
+    const content = table.current;
+    if (!node || !content) return;
+    function update() {
+      if (!node) return;
+      const left = node.scrollLeft > 1;
+      const right = node.scrollLeft + node.clientWidth < node.scrollWidth - 1;
+      setScroll((previous) =>
+        previous.left === left && previous.right === right
+          ? previous
+          : { left, right },
+      );
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    observer.observe(content);
+    node.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  function move(direction: number) {
+    const node = viewport.current;
+    if (node) node.scrollBy({ left: direction * node.clientWidth * 0.8 });
+  }
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-xs lg:text-sm [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-3 [&_th]:font-medium [&_th]:text-muted-foreground [&_td]:whitespace-nowrap [&_td]:px-4 [&_td]:py-3 [&_tbody_tr]:border-t [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
-        {children}
-      </table>
-    </div>
+    <>
+      <div
+        ref={viewport}
+        role="region"
+        aria-label="Table columns"
+        tabIndex={scroll.left || scroll.right ? 0 : undefined}
+        className="admin-table-scroll min-w-0 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <table
+          ref={table}
+          className="w-full text-left text-xs lg:text-sm [&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-3 [&_th]:font-medium [&_th]:text-muted-foreground [&_td]:whitespace-nowrap [&_td]:px-4 [&_td]:py-3 [&_tbody_tr]:border-t [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40"
+        >
+          {children}
+        </table>
+      </div>
+      {(scroll.left || scroll.right) && (
+        <div className="flex justify-end gap-1 border-t px-3 py-1.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Show columns to the left"
+            disabled={!scroll.left}
+            onClick={() => move(-1)}
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Show columns to the right"
+            disabled={!scroll.right}
+            onClick={() => move(1)}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
+      )}
+    </>
   );
 }
 

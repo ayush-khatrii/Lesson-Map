@@ -35,6 +35,7 @@ import {
   Panel,
   Pager,
   TableFrame,
+  CreatedAt,
   Empty,
   Bool,
   integer,
@@ -51,6 +52,7 @@ const columns: {
 }[] = [
   { key: "name", label: "Name", sort: "name" },
   { key: "email", label: "Email", sort: "email" },
+  { key: "createdAt", label: "Created at", sort: "createdAt" },
   { key: "courses", label: "Courses", sort: "courses" },
   { key: "modules", label: "Modules", sort: "modules" },
   { key: "lessons", label: "Lessons", sort: "lessons" },
@@ -75,6 +77,7 @@ const columns: {
 const defaults = [
   "name",
   "email",
+  "createdAt",
   "courses",
   "modules",
   "lessons",
@@ -108,6 +111,7 @@ export function UsersView() {
           ...new Set([
             "name",
             "email",
+            "createdAt",
             ...saved.filter((k) => columns.some((c) => c.key === k)),
           ]),
         ]);
@@ -311,7 +315,11 @@ export function UsersView() {
                   <DropdownMenuCheckboxItem
                     key={c.key}
                     checked={visible.includes(c.key)}
-                    disabled={c.key === "name" || c.key === "email"}
+                    disabled={
+                      c.key === "name" ||
+                      c.key === "email" ||
+                      c.key === "createdAt"
+                    }
                     onCheckedChange={() => toggle(c.key)}
                     onSelect={(e) => e.preventDefault()}
                     className="text-xs lg:text-sm"
@@ -395,7 +403,9 @@ export function UsersView() {
                                     : "text-muted-foreground"
                               }
                             >
-                              {typeof value === "boolean" ? (
+                              {c.key === "createdAt" ? (
+                                <CreatedAt value={user.createdAt} />
+                              ) : typeof value === "boolean" ? (
                                 <Bool value={value} />
                               ) : typeof value === "number" ? (
                                 integer(value)
