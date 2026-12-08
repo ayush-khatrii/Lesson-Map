@@ -163,7 +163,7 @@ export async function createAiCourse(userId: string, input: GenerateCourseInput,
   // Replaying a completed request never calls DeepSeek or creates a second course.
   if (reservation.courseId) return { courseId: reservation.courseId, replayed: true };
   try {
-    const { course, usage } = await generateCourse(input);
+    const { course, usage } = await generateCourse(input, userId);
     // Preserve usage even if the final save fails or the subscription has changed.
     await database.aiGeneration.update({
       where: { id: reservation.generationId },
@@ -278,7 +278,7 @@ export async function editAiCourse(userId: string, input: ReviseCourseInput, dat
         description: module.description,
         lessons: module.Lesson.map((lesson) => lesson.lessonName),
       })),
-    });
+    }, userId);
 
     // Preserve usage even if the final save fails.
     await database.aiGeneration.update({

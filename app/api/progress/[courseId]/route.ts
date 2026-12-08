@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/prisma";
 import { sessionUserId, launchError } from "@/lib/launch-access";
 import { isSameOriginRequest } from "@/lib/payments/request-security";
+import { getPostHogServer } from "@/lib/posthog-server";
 
 type Context = { params: Promise<{ courseId: string }> };
 async function accessibleCourse(courseId: string, userId: string) {
@@ -83,6 +84,17 @@ export async function POST(request: Request, { params }: Context) {
       },
       select: { lessonId: true, startedAt: true, completedAt: true },
     });
+    if (body.data.completed === true) {
+      const posthog = getPostHogServer();
+      if (posthog) {
+        posthog.capture({
+          distinctId: userId,
+          event: "lesson_completed",
+          properties: { course_id: course.id, lesson_id: lesson.id },
+        });
+        await posthog.flush().catch(() => {});
+      }
+    }
     return NextResponse.json({ progress });
   } catch (error) {
     return launchError(error);

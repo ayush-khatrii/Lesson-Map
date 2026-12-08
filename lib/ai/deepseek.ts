@@ -1,4 +1,5 @@
 // Server helper: only import from API routes, never from client components.
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   courseOutputSchema,
@@ -12,6 +13,7 @@ import {
 } from "./schema";
 import { AiError, readLimitedJson } from "./http";
 import { AI_GENERATION_TIMEOUT_MS } from "./timing";
+import { getPostHogServer } from "../posthog-server";
 
 export const DEEPSEEK_MODEL = "deepseek-v4-flash";
 
@@ -147,6 +149,12 @@ Requirements:
 
 type Usage = { prompt_tokens: number; completion_tokens: number };
 type ChatMessage = { role: string; content: string };
+// One trace per generate/revise turn: every upstream call it makes shares the trace id.
+type AiTrace = { traceId: string; userId?: string; spanName: string };
+
+function newAiTrace(spanName: string, userId?: string): AiTrace {
+  return { traceId: randomUUID(), userId, spanName };
+}
 
 const DEEPSEEK_CHAT_URL = "https://api.deepseek.com/chat/completions";
 // One upstream call stays well under serverless limits; large courses are split
@@ -165,7 +173,65 @@ async function withGenerationDeadline<T>(run: (signal: AbortSignal) => Promise<T
   }
 }
 
-async function callChat(messages: ChatMessage[], maxTokens: number, generationSignal: AbortSignal) {
+// Records one $ai_generation per upstream call. Queued in the background, so a
+// PostHog outage can never fail or stall a generation that succeeded.
+async function callChat(
+  messages: ChatMessage[],
+  maxTokens: number,
+  generationSignal: AbortSignal,
+  trace: AiTrace,
+) {
+  const startedAt = Date.now();
+  const capture = (outcome: { content?: string; usage?: Usage; error?: unknown }) => {
+    try {
+      const posthog = getPostHogServer();
+      if (!posthog) return;
+      posthog.captureAi({
+        distinctId: trace.userId ?? trace.traceId,
+        event: "$ai_generation",
+        properties: {
+          $ai_trace_id: trace.traceId,
+          // One-shot workload: no multi-turn conversation to group into a session.
+          $ai_session_id: null,
+          $ai_span_name: trace.spanName,
+          $ai_model: DEEPSEEK_MODEL,
+          $ai_provider: "deepseek",
+          $ai_base_url: "https://api.deepseek.com",
+          $ai_request_url: DEEPSEEK_CHAT_URL,
+          $ai_input: messages,
+          $ai_input_tokens: outcome.usage?.prompt_tokens,
+          $ai_output_choices: outcome.content === undefined
+            ? undefined
+            : [{ role: "assistant", content: outcome.content }],
+          $ai_output_tokens: outcome.usage?.completion_tokens,
+          $ai_max_tokens: maxTokens,
+          $ai_stream: false,
+          $ai_latency: (Date.now() - startedAt) / 1000,
+          ...(outcome.error === undefined
+            ? {}
+            : {
+                $ai_is_error: true,
+                $ai_error: outcome.error instanceof Error ? outcome.error.message : String(outcome.error),
+              }),
+          ...(trace.userId ? {} : { $process_person_profile: false }),
+        },
+      });
+    } catch {
+      // Observability must never affect the generation.
+    }
+  };
+
+  try {
+    const result = await requestChat(messages, maxTokens, generationSignal);
+    capture(result);
+    return result;
+  } catch (error) {
+    capture({ error });
+    throw error;
+  }
+}
+
+async function requestChat(messages: ChatMessage[], maxTokens: number, generationSignal: AbortSignal) {
   const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
   if (!apiKey) throw new AiError(503, "AI generation is not configured yet.");
 
@@ -243,8 +309,8 @@ export type CurrentCourseContext = {
   modules: { moduleName: string; description: string; lessons: string[] }[];
 };
 
-async function requestJson<T>(messages: ChatMessage[], maxTokens: number, schema: Validator<T>, signal: AbortSignal) {
-  const { content, usage } = await callChat(messages, maxTokens, signal);
+async function requestJson<T>(messages: ChatMessage[], maxTokens: number, schema: Validator<T>, signal: AbortSignal, trace: AiTrace) {
+  const { content, usage } = await callChat(messages, maxTokens, signal, trace);
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -260,12 +326,12 @@ async function requestJson<T>(messages: ChatMessage[], maxTokens: number, schema
 
 // A single retry recovers from transient provider or formatting hiccups without
 // hiding genuine configuration problems.
-async function requestJsonWithRetry<T>(messages: ChatMessage[], maxTokens: number, schema: Validator<T>, signal: AbortSignal) {
+async function requestJsonWithRetry<T>(messages: ChatMessage[], maxTokens: number, schema: Validator<T>, signal: AbortSignal, trace: AiTrace) {
   try {
-    return await requestJson(messages, maxTokens, schema, signal);
+    return await requestJson(messages, maxTokens, schema, signal, trace);
   } catch (error) {
     if (error instanceof AiError && error.status === 502 && !signal.aborted) {
-      return requestJson(messages, maxTokens, schema, signal);
+      return requestJson(messages, maxTokens, schema, signal, trace);
     }
     throw error;
   }
@@ -295,9 +361,9 @@ type ChunkedPlan = {
 
 // The metadata and module skeleton are generated first, then lessons are produced
 // in small parallel batches within one shared generation deadline.
-async function runChunked(shape: OutlineShape, plan: ChunkedPlan, signal: AbortSignal) {
+async function runChunked(shape: OutlineShape, plan: ChunkedPlan, signal: AbortSignal, trace: AiTrace) {
   const outlineTokens = Math.min(8000, 900 + shape.moduleCount * 220);
-  const outline = await requestJsonWithRetry(plan.outlineMessages, outlineTokens, plan.outlineSchema, signal);
+  const outline = await requestJsonWithRetry(plan.outlineMessages, outlineTokens, plan.outlineSchema, signal, trace);
   const usage: Usage = { ...outline.usage };
 
   const batches: ModuleSkeleton[][] = [];
@@ -307,7 +373,7 @@ async function runChunked(shape: OutlineShape, plan: ChunkedPlan, signal: AbortS
 
   const batchResults = await mapWithConcurrency(batches, MAX_LESSON_CONCURRENCY, async (batch) => {
     const tokens = Math.min(12000, 400 + batch.length * (200 + shape.lessonsPerModule * 160));
-    return requestJsonWithRetry(plan.lessonMessages(batch), tokens, plan.lessonsSchema(batch.length), signal);
+    return requestJsonWithRetry(plan.lessonMessages(batch), tokens, plan.lessonsSchema(batch.length), signal, trace);
   });
 
   for (const batch of batchResults) {
@@ -351,17 +417,18 @@ async function runChunked(shape: OutlineShape, plan: ChunkedPlan, signal: AbortS
   };
 }
 
-export async function generateCourse(input: GenerateCourseInput) {
+export async function generateCourse(input: GenerateCourseInput, userId?: string) {
   if (!process.env.DEEPSEEK_API_KEY?.trim()) {
     throw new AiError(503, "AI generation is not configured yet.");
   }
+  const trace = newAiTrace("generate_course", userId);
 
   return withGenerationDeadline(async (signal) => {
     // Small courses are cheap and reliable in one call.
     if (input.moduleCount <= SINGLE_CALL_MODULE_LIMIT) {
       const maxTokens = Math.min(16000, 1200 + input.moduleCount * (350 + input.lessonsPerModule * 120));
       const { value, usage } = await requestJsonWithRetry(
-        courseMessages(input), maxTokens, courseOutputSchema(input), signal,
+        courseMessages(input), maxTokens, courseOutputSchema(input), signal, trace,
       );
       return { course: value as GeneratedOutlineCourse, usage };
     }
@@ -371,7 +438,7 @@ export async function generateCourse(input: GenerateCourseInput) {
       outlineSchema: outlineOutputSchema(input),
       lessonMessages: (modules) => lessonMessages(input, modules),
       lessonsSchema: (moduleCount) => lessonsOutputSchema(moduleCount, input.lessonsPerModule),
-    }, signal);
+    }, signal, trace);
   });
 }
 
@@ -460,15 +527,16 @@ Requirements:
 
 // Rebuild an existing course outline from creator instructions, keeping the same
 // reliable chunked pipeline used for fresh generation.
-export async function reviseCourse(input: ReviseCourseInput, current: CurrentCourseContext) {
+export async function reviseCourse(input: ReviseCourseInput, current: CurrentCourseContext, userId?: string) {
   if (!process.env.DEEPSEEK_API_KEY?.trim()) {
     throw new AiError(503, "AI generation is not configured yet.");
   }
+  const trace = newAiTrace("revise_course", userId);
 
   return withGenerationDeadline((signal) => runChunked(input, {
     outlineMessages: reviseOutlineMessages(input, current),
     outlineSchema: outlineOutputSchema(input),
     lessonMessages: (modules) => reviseLessonMessages(input, modules),
     lessonsSchema: (moduleCount) => lessonsOutputSchema(moduleCount, input.lessonsPerModule),
-  }, signal));
+  }, signal, trace));
 }

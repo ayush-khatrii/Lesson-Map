@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { Webhook } from "standardwebhooks";
 import { db } from "@/lib/prisma";
 import { paymentCredentials, productIdForPlan } from "@/lib/payments/config";
@@ -9,6 +9,8 @@ import {
   deliverBillingEmails,
 } from "@/lib/payments/billing-email";
 import { createDodoPayments } from "@/lib/payments/dodopayments";
+import { getPostHogServer } from "@/lib/posthog-server";
+import { flushPostHogLogs, logToPostHog } from "@/lib/posthog-logger";
 
 export const maxDuration = 120;
 
@@ -119,6 +121,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const queuedEmails: string[] = [];
+    let billingCapture: { userId: string; event: string; plan: string | null } | null = null;
     // This mode must correspond to the configured endpoint signing secret.
     const mode = process.env.DODO_PAYMENTS_ENVIRONMENT?.trim();
     if (mode !== "test_mode" && mode !== "live_mode") {
@@ -505,6 +508,15 @@ export async function POST(req: NextRequest) {
           });
           queuedEmails.push(id);
         }
+        if (userId && grantEvents.has(eventType)) {
+          billingCapture = { userId, event: "subscription_activated", plan };
+        } else if (
+          userId &&
+          (eventType === "subscription.cancelled" ||
+            (eventType === "subscription.updated" && data.status === "cancelled"))
+        ) {
+          billingCapture = { userId, event: "subscription_cancelled", plan };
+        }
         return true;
       },
       { timeout: 20_000 },
@@ -518,6 +530,20 @@ export async function POST(req: NextRequest) {
         console.error("Billing email delivery deferred");
       }
     }
+    const capture = billingCapture as { userId: string; event: string; plan: string | null } | null;
+    if (processed && capture) {
+      const posthog = getPostHogServer();
+      if (posthog) {
+        posthog.capture({
+          distinctId: capture.userId,
+          event: capture.event,
+          properties: { plan: capture.plan, provider_event_type: eventType },
+        });
+        await posthog.flush().catch(() => {});
+      }
+    }
+    logToPostHog("info", "Dodo webhook handled", { event_type: eventType, processed });
+    after(flushPostHogLogs);
     console.info("Dodo webhook handled", { webhookId, eventType, processed });
     return NextResponse.json({ received: true, eventType, processed });
   } catch (error) {

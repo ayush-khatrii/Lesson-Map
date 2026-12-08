@@ -4,8 +4,10 @@ import { createDodoPayments } from "@/lib/payments/dodopayments";
 import { checkoutConfiguration, PaymentConfigurationError, type PaidPlan } from "@/lib/payments/config";
 import { isSameOriginRequest } from "@/lib/payments/request-security";
 import { effectiveAiPlan } from "@/lib/ai/schema";
+import { getPostHogServer } from "@/lib/posthog-server";
+import { flushPostHogLogs, logToPostHog } from "@/lib/posthog-logger";
 import { headers } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 // Professional remains supported for existing subscriptions, but is not sold.
 function isPaidPlan(plan: unknown): plan is Extract<PaidPlan, "CREATOR"> {
@@ -76,6 +78,22 @@ export async function POST(req: NextRequest) {
       throw new Error("Dodo did not return a hosted checkout URL.");
     }
 
+    const posthog = getPostHogServer();
+    if (posthog) {
+      posthog.capture({
+        distinctId: userId,
+        event: "checkout_started",
+        properties: { plan, $session_id: req.headers.get("x-posthog-session-id") ?? undefined },
+      });
+      await posthog.flush().catch(() => {});
+    }
+
+    logToPostHog("info", "Checkout session created", {
+      plan,
+      posthogDistinctId: userId,
+    });
+    after(flushPostHogLogs);
+
     return NextResponse.json({
       message: "Checkout URL created successfully.",
       checkoutUrl: checkout.checkout_url,
@@ -92,6 +110,10 @@ export async function POST(req: NextRequest) {
         { status: 503 },
       );
     }
+    logToPostHog("error", "Checkout session creation failed", {
+      error_type: error instanceof Error ? error.name : "unknown",
+    });
+    after(flushPostHogLogs);
     console.error("Checkout session creation failed", {
       error: error instanceof Error ? error.message : "Unknown error",
     });
