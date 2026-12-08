@@ -14,7 +14,7 @@ import {
 import { revalidateTag } from "next/cache";
 import { userCoursesTag } from "@/lib/course-cache";
 import { isSameOriginRequest } from "@/lib/payments/request-security";
-import { getPostHogServer } from "@/lib/posthog-server";
+import { captureProductEvents, courseCreated } from "@/lib/posthog-product-events";
 
 export const maxDuration = 120;
 
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
       );
     }
     stage = "save_course";
-    const result = await db.$transaction(
+    const outcome = await db.$transaction(
       async (tx) => {
         stage = "lock_course_owner";
         const user = await lockCourseOwner(tx, userId);
@@ -129,6 +129,7 @@ export async function POST(request: Request) {
         if (existing)
           return existing.playlistId === playlistId
             ? {
+                created: false,
                 courseId: existing.courseId,
                 missingDurationCount: await tx.lesson.count({
                   where: {
@@ -176,6 +177,7 @@ export async function POST(request: Request) {
         });
         stage = "commit_import";
         return {
+          created: true,
           courseId: course.id,
           missingDurationCount: playlist.videos.filter(
             (video) => !video.videoDurationSeconds,
@@ -184,17 +186,16 @@ export async function POST(request: Request) {
       },
       { timeout: 30000 },
     );
-    if ("error" in result) return NextResponse.json(result, { status: 403 });
+    if ("error" in outcome) return NextResponse.json(outcome, { status: 403 });
+    const { created, ...result } = outcome;
     // The import is committed. Cache invalidation must not report it as failed.
     try {
       revalidateTag(userCoursesTag(userId), { expire: 0 });
     } catch {
       console.error("YouTube import cache refresh failed", { requestId });
     }
-    const posthog = getPostHogServer();
-    if (posthog) {
-      posthog.capture({
-        distinctId: userId,
+    if (created) {
+      await captureProductEvents(userId, courseCreated(result.courseId, "youtube"), {
         event: "youtube_playlist_imported",
         properties: {
           course_id: result.courseId,
@@ -202,7 +203,6 @@ export async function POST(request: Request) {
           skipped_count: playlist.skipped,
         },
       });
-      await posthog.flush().catch(() => {});
     }
     return NextResponse.json({ ...result, skipped: playlist.skipped });
   } catch (error) {

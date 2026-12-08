@@ -16,6 +16,7 @@ import {
 import { adminReportOptions } from "@/lib/admin/report-options";
 import {
   BookOpen,
+  ChartNoAxesCombined,
   ChevronRight,
   CircleDollarSign,
   ExternalLink,
@@ -53,6 +54,7 @@ const navigation = [
   { label: "Overview", href: "/dashboard/admin", icon: LayoutGrid },
   { label: "Users", href: "/dashboard/admin/users", icon: Users },
   { label: "Content", href: "/dashboard/admin/content", icon: BookOpen },
+  { label: "Analytics", href: "/dashboard/admin/analytics", icon: ChartNoAxesCombined },
   {
     label: "Revenue",
     href: "/dashboard/admin/revenue",

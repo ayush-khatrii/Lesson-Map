@@ -11,9 +11,14 @@ function duplicateEmail(): never {
 }
 
 // Check the user table, regardless of which authentication provider owns the account.
+type OnSignup = NonNullable<
+  NonNullable<NonNullable<NonNullable<BetterAuthOptions["databaseHooks"]>["user"]>["create"]>["after"]
+>;
+
 export function emailAuthOptions(
   findExistingUser: (email: string) => Promise<{ id: string } | null>,
   sendEmail?: SendEmailAction,
+  onSignup?: OnSignup,
 ) {
   async function deliver(event: EmailEvent) {
     try {
@@ -64,8 +69,8 @@ export function emailAuthOptions(
     databaseHooks: {
       user: {
         create: {
-          after: async (user) => {
-            if (!sendEmail) return;
+          after: async (user: Parameters<OnSignup>[0], ctx: Parameters<OnSignup>[1] = null) => {
+            if (!sendEmail && !onSignup) return;
             // Better Auth queues this hook after the transaction. Verify the
             // row survived: some adapter versions also flush hooks on rollback.
             try {
@@ -79,6 +84,12 @@ export function emailAuthOptions(
               });
             } catch {
               console.error("Welcome email action failed");
+              return;
+            }
+            try {
+              await onSignup?.(user, ctx);
+            } catch {
+              console.error("Signup analytics failed");
             }
           },
         },

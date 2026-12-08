@@ -7,6 +7,7 @@ import { COURSE_LIMITS, hasReachedCourseLimit } from "@/lib/plans";
 import { isSameOriginRequest } from "@/lib/payments/request-security";
 import { revalidateTag } from "next/cache";
 import { userCoursesTag } from "@/lib/course-cache";
+import { captureProductEvents, courseCreated } from "@/lib/posthog-product-events";
 
 export async function POST(
   request: Request,
@@ -92,6 +93,7 @@ export async function POST(
     });
     if ("error" in result) return NextResponse.json(result, { status: 403 });
     revalidateTag(userCoursesTag(userId), { expire: 0 });
+    await captureProductEvents(userId, courseCreated(result.courseId, "clone"));
     return NextResponse.json(result);
   } catch (error) {
     return launchError(error);

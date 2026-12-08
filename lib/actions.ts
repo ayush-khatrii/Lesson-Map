@@ -20,23 +20,7 @@ import z from "zod";
 import { lockCourseOwner } from "@/lib/course-access";
 import { effectiveAiPlan } from "@/lib/ai/schema";
 import { COURSE_LIMITS, hasReachedCourseLimit } from "@/lib/plans";
-import { getPostHogServer } from "@/lib/posthog-server";
-
-async function captureCourseCreated(
-  userId: string,
-  courseId: string,
-  source: "manual" | "template",
-  moduleCount = 0,
-) {
-  const posthog = getPostHogServer();
-  if (!posthog) return;
-  posthog.capture({
-    distinctId: userId,
-    event: "course_created",
-    properties: { course_id: courseId, source, module_count: moduleCount },
-  });
-  await posthog.flush().catch(() => {});
-}
+import { captureProductEvents, courseCreated } from "@/lib/posthog-product-events";
 
 function refreshPublicCourse(courseId: string, shareSlug: string | null) {
   revalidatePath(`/p/${courseId}`);
@@ -82,7 +66,7 @@ async function createCourseAction(data: unknown) {
     };
   }
 
-  await captureCourseCreated(userId, creation.course.id, "manual");
+  await captureProductEvents(userId, courseCreated(creation.course.id, "manual", 0));
 
   updateTag(userCoursesTag(userId));
   revalidatePath("/dashboard/create/new");
@@ -169,7 +153,7 @@ async function createCourseWithOutlineAction(data: unknown) {
       };
     }
 
-    await captureCourseCreated(userId, creation.course.id, "template", modules.length);
+    await captureProductEvents(userId, courseCreated(creation.course.id, "template", modules.length));
 
     updateTag(userCoursesTag(userId));
     revalidatePath("/dashboard");
