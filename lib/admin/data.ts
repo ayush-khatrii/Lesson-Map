@@ -120,8 +120,8 @@ export async function usersData(params: URLSearchParams) {
     `"${query.sort}" ${query.direction.toUpperCase()}, id ASC`,
   );
   const rows = await db.$queryRaw<
-    (UserRow & { resultCount: number })[]
-  >`${cte} SELECT COUNT(*) OVER()::int AS "resultCount",id,name,email,courses,modules,lessons,"publishedCourses","emailVerified","accountAgeDays",cancelling,"isActive",
+    (Omit<UserRow, "createdAt"> & { createdAt: Date; resultCount: number })[]
+  >`${cte} SELECT COUNT(*) OVER()::int AS "resultCount",id,name,email,"createdAt",courses,modules,lessons,"publishedCourses","emailVerified","accountAgeDays",cancelling,"isActive",
       (plan <> 'FREE') AS "isPaid",(plan='FREE') AS "isFree",(plan='CREATOR') AS "isCreator",(plan='PROFESSIONAL') AS "isProfessional"
       FROM filtered ORDER BY ${order} LIMIT ${query.pageSize} OFFSET ${(query.page - 1) * query.pageSize}`;
   // A window count shares the aggregation and snapshot with the visible rows.
@@ -136,7 +136,10 @@ export async function usersData(params: URLSearchParams) {
           >`${cte} SELECT COUNT(*)::int AS count FROM filtered`
         )[0].count);
   return {
-    data: rows.map(({ resultCount: _count, ...row }) => row),
+    data: rows.map(({ resultCount: _count, createdAt, ...row }) => ({
+      ...row,
+      createdAt: createdAt.toISOString(),
+    })),
     total,
     page: query.page,
     pageSize: query.pageSize,

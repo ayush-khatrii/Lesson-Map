@@ -161,6 +161,14 @@ test("dashboard migration and reporting queries run against PostgreSQL semantics
       "users page and count share one database query",
     );
     assert.equal(all.total, 3);
+    for (const user of all.data) {
+      assert.equal(user.createdAt, new Date(user.createdAt).toISOString());
+    }
+    const byCreatedAt = await usersData(
+      new URLSearchParams("sort=createdAt&direction=asc"),
+    );
+    const timestamps = Array.from(byCreatedAt.data, (user) => user.createdAt);
+    assert.deepEqual(timestamps, [...timestamps].sort());
     const owner = all.data.find((row) => row.email === "owner@example.com");
     assert.equal(owner.courses, 2);
     assert.equal(owner.modules, 2);
@@ -169,7 +177,7 @@ test("dashboard migration and reporting queries run against PostgreSQL semantics
     assert.equal(owner.isPaid, true);
     assert.equal(owner.isCreator, true);
     for (const [key, value] of Object.entries(owner))
-      if (!["id", "name", "email"].includes(key))
+      if (!["id", "name", "email", "createdAt"].includes(key))
         assert.ok(typeof value === "number" || typeof value === "boolean", key);
     assert.equal(
       all.data.find((row) => row.email === "expired@example.com").isFree,

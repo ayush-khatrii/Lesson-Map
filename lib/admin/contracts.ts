@@ -14,6 +14,7 @@ export type UserRow = {
   isCreator: boolean;
   isProfessional: boolean;
   accountAgeDays: number;
+  createdAt: string;
 };
 export type ContentRow = {
   id: string;

@@ -15,6 +15,7 @@ import {
   TableFrame,
   Empty,
   displayDate,
+  CreatedAt,
   money,
   useAdminReport,
   useAdminParams,
@@ -209,7 +210,7 @@ export function RevenueView() {
                 <TableFrame>
                   <thead>
                     <tr>
-                      <th>Date</th>
+                      <th>Created at</th>
                       <th>Customer</th>
                       <th>Plan</th>
                       <th>Status</th>
@@ -220,7 +221,7 @@ export function RevenueView() {
                     {data.payments.data.map((p) => (
                       <tr key={p.id}>
                         <td className="text-muted-foreground">
-                          {displayDate(p.createdAt)}
+                          <CreatedAt value={p.createdAt} />
                         </td>
                         <td>
                           <p className="font-medium">{p.name}</p>

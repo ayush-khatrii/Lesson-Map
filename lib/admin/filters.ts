@@ -57,6 +57,7 @@ export const userQuery = tableQuery
         "lessons",
         "publishedCourses",
         "accountAgeDays",
+        "createdAt",
       ])
       .default("accountAgeDays"),
     plan: z.enum(["FREE", "CREATOR", "PROFESSIONAL"]).optional(),

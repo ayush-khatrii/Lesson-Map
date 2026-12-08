@@ -13,7 +13,7 @@ import {
   ErrorState,
   LoadingState,
   Bool,
-  displayDate,
+  CreatedAt,
   useAdminReport,
   useAdminParams,
   selectClass,
@@ -125,7 +125,7 @@ export function ContentView() {
                         { label: "Lessons", sort: "lessons" },
                         { label: "Public" },
                         { label: "Published" },
-                        { label: "Created", sort: "createdAt" },
+                        { label: "Created at", sort: "createdAt" },
                       ].map((c) => (
                         <th key={c.label}>
                           {c.sort ? (
@@ -169,7 +169,7 @@ export function ContentView() {
                           <Bool value={c.isPublished} />
                         </td>
                         <td className="text-muted-foreground">
-                          {displayDate(c.createdAt)}
+                          <CreatedAt value={c.createdAt} />
                         </td>
                       </tr>
                     ))}

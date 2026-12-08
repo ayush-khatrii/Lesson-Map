@@ -28,7 +28,7 @@ import {
   LoadingState,
   ErrorState,
   Empty,
-  displayDate,
+  CreatedAt,
   useAdminReport,
   useFreshAction,
 } from "./Shared";
@@ -160,6 +160,7 @@ export function AdminSettings() {
                         <th>Role</th>
                         <th>Authenticator</th>
                         <th>Access</th>
+                        <th>Created at</th>
                         <th />
                       </tr>
                     </thead>
@@ -199,6 +200,9 @@ export function AdminSettings() {
                             >
                               {m.active ? "Active" : "Revoked"}
                             </Badge>
+                          </td>
+                          <td className="text-muted-foreground">
+                            <CreatedAt value={m.createdAt} />
                           </td>
                           <td>
                             {query.data!.role === "SUPER_ADMIN" &&
@@ -255,7 +259,10 @@ export function AdminSettings() {
                         authenticator setup.
                       </p>
                       {error && !revoke && !recoveryOpen && (
-                        <p role="alert" className="text-xs lg:text-sm text-destructive">
+                        <p
+                          role="alert"
+                          className="text-xs lg:text-sm text-destructive"
+                        >
                           {error}
                         </p>
                       )}
@@ -327,7 +334,7 @@ export function AdminSettings() {
                     <tr>
                       <th>Activity</th>
                       <th>Actor</th>
-                      <th>Date · Asia/Kolkata</th>
+                      <th>Created at</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -338,12 +345,7 @@ export function AdminSettings() {
                         </td>
                         <td className="text-muted-foreground">{log.actor}</td>
                         <td className="text-muted-foreground">
-                          {displayDate(log.createdAt)} ·{" "}
-                          {new Intl.DateTimeFormat("en-IN", {
-                            timeZone: "Asia/Kolkata",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          }).format(new Date(log.createdAt))}
+                          <CreatedAt value={log.createdAt} />
                         </td>
                       </tr>
                     ))}

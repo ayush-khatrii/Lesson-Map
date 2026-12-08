@@ -74,6 +74,27 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* The admin uses LessonMap's brand accents and its own chart palette in both modes. */
+.admin-workspace {
+  --sidebar-accent: color-mix(in oklch, var(--primary) 16%, var(--sidebar));
+  --sidebar-accent-foreground: var(--primary-text);
+  --accent: color-mix(in oklch, var(--primary) 12%, var(--background));
+  --ring: var(--primary-text);
+  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-2: oklch(0.623 0.214 259.815);
+  --chart-3: oklch(0.546 0.245 262.881);
+  --chart-4: oklch(0.488 0.243 264.376);
+  --chart-5: oklch(0.424 0.199 265.638);
+}
+
+.admin-table-scroll {
+  scrollbar-width: none;
+}
+
+.admin-table-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 @theme inline {
   --animate-cell-ripple: cell-ripple var(--duration, 200ms) ease-out none 1
     var(--delay, 0ms);
