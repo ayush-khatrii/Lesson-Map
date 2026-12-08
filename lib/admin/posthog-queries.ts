@@ -24,7 +24,6 @@ export function postHogQueries(
   range: ReturnType<typeof analyticsRange>,
   excludedIds: string[],
 ) {
-  // Only server-generated ISO timestamps and app account IDs enter SQL literals.
   // Better Auth and Prisma generate alphanumeric IDs or UUIDs.
   const ids = excludedIds
     .map((id) => {
@@ -33,9 +32,9 @@ export function postHogQueries(
       return `'${id}'`;
     })
     .join(", ");
-  const at = (date: Date) =>
-    `parseDateTime64BestEffort('${date.toISOString()}', 3, 'UTC')`;
+  const at = (date: Date) => `fromUnixTimestamp64Milli(${date.getTime()})`;
   const time = `timestamp >= ${at(range.from)} AND timestamp < ${at(range.to)}`;
+  // HogQL exposes distributed membership as functions. GLOBAL IN is ClickHouse syntax.
   const excluded = `(
     coalesce(toString(person.properties.is_internal), '') IN ('true', '1')
     OR coalesce(toString(person.properties.is_test), '') IN ('true', '1')
@@ -43,7 +42,7 @@ export function postHogQueries(
     ${
       ids
         ? `OR distinct_id IN (${ids})
-      OR person_id GLOBAL IN (SELECT person_id FROM person_distinct_ids WHERE distinct_id IN (${ids}))`
+      OR globalIn(person_id, (SELECT person_id FROM person_distinct_ids WHERE distinct_id IN (${ids})))`
         : ""
     }
   )`;
@@ -52,10 +51,10 @@ export function postHogQueries(
     AND NOT ${excluded}
     AND ${path} != '/dashboard/admin'
     AND NOT startsWith(${path}, '/dashboard/admin/')
-    AND ${session} GLOBAL NOT IN (
+    AND globalNotIn(${session}, (
       SELECT ${session} FROM events
       WHERE ${time} AND ${session} != '' AND (${excluded} OR NOT ({filters}))
-    )`;
+    ))`;
   const visitor =
     "coalesce(nullIf(toString(person_id), '00000000-0000-0000-0000-000000000000'), distinct_id)";
   const bucket = range.hourly ? "%Y-%m-%d %H:00" : "%Y-%m-%d";
@@ -78,9 +77,9 @@ export function postHogQueries(
       GROUP BY bucket ORDER BY bucket LIMIT 366
     `,
     sessions: `
-      SELECT count(), countIf(bounced = 1), avg(seconds)
+      SELECT count(), countIf(bounced = true), avg(seconds)
       FROM (
-        SELECT ${session} AS session_key, max(toUInt8(session.$is_bounce)) AS bounced,
+        SELECT ${session} AS session_key, max(session.$is_bounce) AS bounced,
           max(session.$session_duration) AS seconds
         FROM events
         WHERE ${where} AND ${page} AND ${session} != ''

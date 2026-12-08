@@ -52,11 +52,25 @@ test("each PostHog report excludes test identities and linked sessions", () => {
   const queries = postHogQueries(range, ["internal-admin", "test-account"]);
   for (const query of Object.values(queries)) {
     assert.match(query, /distinct_id IN \('internal-admin', 'test-account'\)/);
-    assert.match(query, /FROM person_distinct_ids/);
-    assert.match(query, /\$session_id.+GLOBAL NOT IN/);
+    assert.match(
+      query,
+      /globalIn\(person_id, \(SELECT person_id FROM person_distinct_ids/,
+    );
+    assert.match(
+      query,
+      /globalNotIn\([^\n]+properties\.\$session_id[^\n]+, \(/,
+    );
+    assert.doesNotMatch(query, /\bGLOBAL\s+(?:NOT\s+)?IN\b/);
     assert.match(query, /person\.properties\.is_test/);
     assert.match(query, /person\.properties\.\$internal_or_test_user/);
     assert.match(query, /AND \{filters\}/);
+    assert.match(
+      query,
+      new RegExp(
+        `timestamp >= fromUnixTimestamp64Milli\\(${range.from.getTime()}\\)`,
+      ),
+    );
+    assert.doesNotMatch(query, /\b(?:parseDateTime64BestEffort|toUInt8)\(/);
     assert.match(query, /NOT startsWith.*'\/dashboard\/admin\//);
   }
   assert.match(queries.funnels, /signup_at >= sign_in_at/);

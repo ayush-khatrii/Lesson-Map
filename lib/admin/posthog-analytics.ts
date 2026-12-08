@@ -12,6 +12,9 @@ import {
 import { analyticsDimensions, postHogQueries } from "./posthog-queries";
 
 const resultSchema = z.object({ results: z.array(z.array(z.unknown())) });
+const errorSchema = z.object({
+  code: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/),
+});
 const count = z.coerce.number().int().nonnegative();
 const measure = z.coerce.number().nonnegative();
 const text = z.string();
@@ -70,9 +73,9 @@ async function queryPostHog(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        name: `LessonMap admin · ${name}`,
         query: {
           kind: "HogQLQuery",
+          name: `LessonMap admin · ${name}`,
           query,
           filters: { filterTestAccounts: true },
           modifiers: {
@@ -85,9 +88,13 @@ async function queryPostHog(
       signal: AbortSignal.timeout(18_000),
     });
     if (!response.ok) {
+      const error = errorSchema.safeParse(
+        await response.json().catch(() => null),
+      );
       console.error("PostHog analytics query failed", {
         name,
         status: response.status,
+        code: error.success ? error.data.code : undefined,
       });
       throw new Error("PostHog rejected the request");
     }
