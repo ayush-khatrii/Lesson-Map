@@ -13,6 +13,7 @@ import {
   Settings,
 } from "lucide-react";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import { useSession, signOut } from "@/lib/auth-client";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -97,6 +98,7 @@ function AccountNavbar({ className }: Pick<NavbarProps, "className">) {
       const result = await signOut();
       if (result.error)
         return toast.error("Unable to sign out. Please try again.");
+      posthog.reset();
       window.location.assign("/sign-in");
     } catch {
       toast.error("Unable to sign out. Please try again.");

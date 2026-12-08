@@ -1,7 +1,18 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-export default function AdminError({ reset }: { reset: () => void }) {
+import posthog from "posthog-js";
+import { useEffect } from "react";
+export default function AdminError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    posthog.captureException(error);
+  }, [error]);
   return (
     <div className="flex min-h-svh items-center justify-center p-6">
       <div className="max-w-sm space-y-4 rounded-lg border bg-card p-6">

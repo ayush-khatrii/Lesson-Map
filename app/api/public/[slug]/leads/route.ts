@@ -3,7 +3,8 @@ import { z } from "zod";
 import { db } from "@/lib/prisma";
 import { allowRequest, launchError } from "@/lib/launch-access";
 import { effectiveAiPlan } from "@/lib/ai/schema";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { getPostHogServer } from "@/lib/posthog-server";
 
 export async function POST(
   request: Request,
@@ -56,6 +57,16 @@ export async function POST(
       create: { courseId: course.id, email: body.data.email },
       update: {},
     });
+    // Anonymous visitor: personless event, no person profile is created.
+    const posthog = getPostHogServer();
+    if (posthog) {
+      posthog.capture({
+        distinctId: randomUUID(),
+        event: "lead_captured",
+        properties: { course_id: course.id, $process_person_profile: false },
+      });
+      await posthog.flush().catch(() => {});
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     return launchError(error);

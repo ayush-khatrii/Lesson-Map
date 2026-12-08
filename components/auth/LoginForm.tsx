@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { FaGithub, FaGoogle } from "react-icons/fa";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import posthog from "posthog-js";
 import { signIn, signUp } from "@/lib/auth-client";
 import { getAuthRedirect } from "@/lib/auth-redirect";
 import { cn } from "@/lib/utils";
@@ -68,6 +69,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
       form.reset();
       setShowPassword(false);
       if (isSignUp) {
+        posthog.capture("user_signed_up", { method: "email" });
         setEmail(email);
         setIsSignUp(false);
         setNotice("Account created successfully. Sign in with your email and password to continue.");

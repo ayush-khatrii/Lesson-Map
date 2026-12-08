@@ -14,6 +14,7 @@ import {
 import { revalidateTag } from "next/cache";
 import { userCoursesTag } from "@/lib/course-cache";
 import { isSameOriginRequest } from "@/lib/payments/request-security";
+import { getPostHogServer } from "@/lib/posthog-server";
 
 export const maxDuration = 120;
 
@@ -189,6 +190,19 @@ export async function POST(request: Request) {
       revalidateTag(userCoursesTag(userId), { expire: 0 });
     } catch {
       console.error("YouTube import cache refresh failed", { requestId });
+    }
+    const posthog = getPostHogServer();
+    if (posthog) {
+      posthog.capture({
+        distinctId: userId,
+        event: "youtube_playlist_imported",
+        properties: {
+          course_id: result.courseId,
+          video_count: playlist.videos.length,
+          skipped_count: playlist.skipped,
+        },
+      });
+      await posthog.flush().catch(() => {});
     }
     return NextResponse.json({ ...result, skipped: playlist.skipped });
   } catch (error) {
