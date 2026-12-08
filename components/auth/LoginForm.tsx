@@ -44,8 +44,11 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     }
     setPending("email");
     try {
+      const sessionId = isSignUp && posthog.__loaded ? posthog.get_session_id() : undefined;
       const result = isSignUp
-        ? await signUp.email({ name, email, password })
+        ? await signUp.email({ name, email, password }, {
+            headers: sessionId ? { "X-PostHog-Session-ID": sessionId } : undefined,
+          })
         : await signIn.email({ email, password, callbackURL });
       if (result.error) {
         if (isSignUp && (result.error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL" || result.error.code === "USER_ALREADY_EXISTS")) {
@@ -69,7 +72,6 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
       form.reset();
       setShowPassword(false);
       if (isSignUp) {
-        posthog.capture("user_signed_up", { method: "email" });
         setEmail(email);
         setIsSignUp(false);
         setNotice("Account created successfully. Sign in with your email and password to continue.");
@@ -91,8 +93,10 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     setError(null);
     setNotice(null);
     try {
+      const sessionId = posthog.__loaded ? posthog.get_session_id() : undefined;
       const result = await signIn.social({
         provider, callbackURL, newUserCallbackURL: callbackURL, errorCallbackURL: "/auth-error",
+        additionalData: sessionId ? { posthogSessionId: sessionId } : undefined,
       });
       if (result.error) setError("Unable to sign in with this provider. Please try again.");
     } catch {

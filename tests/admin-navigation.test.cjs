@@ -109,12 +109,13 @@ test("admin sidebar links prefetch routes and report data before navigation", ()
     assert.equal(link.prefetch, true, link.href);
   }
   const destinations = new Map(navigation.map(link => [link.href, link]));
-  assert.equal(destinations.size, 5);
+  assert.equal(destinations.size, 6);
+  assert.ok(destinations.has("/dashboard/admin/analytics"));
   for (const link of destinations.values()) {
     link.onPointerEnter();
   }
-  assert.equal(routes.length, 5);
-  assert.deepEqual(reports.map(options => options.resource), ["overview", "users", "content", "revenue", "access"]);
+  assert.equal(routes.length, 6);
+  assert.deepEqual(reports.map(options => options.resource), ["overview", "users", "content", "analytics", "revenue", "access"]);
 });
 
 test("admin loading UI streams inside the shell while page authorization is pending", { timeout: 10000 }, async (t) => {

@@ -3,7 +3,7 @@ import { generateCourseSchema } from "@/lib/ai/schema";
 import { AiError, readLimitedJson } from "@/lib/ai/http";
 import { createAiCourse, getAiAllowance } from "@/lib/ai/service";
 import { aiFailure, aiUserIdFor, assertSameOriginJson } from "@/lib/ai/route-helpers";
-import { getPostHogServer } from "@/lib/posthog-server";
+import { captureProductEvents, courseCreated } from "@/lib/posthog-product-events";
 import { flushPostHogLogs, logToPostHog } from "@/lib/posthog-logger";
 
 export const maxDuration = 300;
@@ -34,15 +34,10 @@ export async function POST(request: Request) {
         posthogDistinctId: userId,
       });
       after(flushPostHogLogs);
-      const posthog = getPostHogServer();
-      if (posthog) {
-        posthog.capture({
-          distinctId: userId,
-          event: "ai_course_generated",
-          properties: { course_id: result.courseId },
-        });
-        await posthog.flush().catch(() => {});
-      }
+      await captureProductEvents(userId, courseCreated(result.courseId, "ai"), {
+        event: "ai_course_generated",
+        properties: { course_id: result.courseId },
+      });
     }
     return NextResponse.json(result, {
       status: result.replayed ? 200 : 201,

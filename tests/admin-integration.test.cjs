@@ -652,3 +652,61 @@ test("billing reads all SDK pages, deduplicates payments, attributes older refun
   assert.equal(unavailable.current, null);
   assert.equal(cached, null);
 });
+
+test("PostHog analytics requires verified admin access before reading its report", async () => {
+  let access = "guest";
+  let reportReads = 0;
+  class AdminError extends Error {
+    constructor(status, code, message) {
+      super(message);
+      this.status = status;
+      this.code = code;
+    }
+  }
+  const { adminEndpoint } = load("lib/admin/http.ts", {
+    "./guard": {
+      AdminError,
+      async requireAdmin(options) {
+        assert.notEqual(options.verified, false);
+        if (access === "guest")
+          throw new AdminError(401, "SIGN_IN_REQUIRED", "Sign in.");
+        if (access === "unverified")
+          throw new AdminError(403, "VERIFICATION_REQUIRED", "Verify.");
+        return { user: { id: "owner" }, session: { id: "session" } };
+      },
+    },
+    "@/lib/prisma": { db: {} },
+    "next/server": { NextResponse: { json: Response.json.bind(Response) } },
+  });
+  const route = load("app/api/admin/analytics/route.ts", {
+    "@/lib/admin/http": { adminEndpoint },
+    "@/lib/admin/posthog-analytics": {
+      async readPostHogAnalytics(filters) {
+        reportReads++;
+        assert.equal(filters.period, "24h");
+        return { traffic: { pageViews: 12 } };
+      },
+    },
+  });
+  const get = (search = "period=24h") =>
+    route.GET(
+      new Request(`https://lessonmap.org/api/admin/analytics?${search}`),
+    );
+
+  assert.equal((await get()).status, 401);
+  access = "unverified";
+  assert.equal((await get()).status, 403);
+  access = "verified";
+  assert.equal(
+    (await get("period=custom&from=2026-02-30&to=2026-03-01")).status,
+    400,
+  );
+  assert.equal(reportReads, 0);
+  const response = await get();
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("cache-control"), /private, no-store/);
+  assert.deepEqual(await response.json(), { traffic: { pageViews: 12 } });
+  access = "guest";
+  assert.equal((await get()).status, 401);
+  assert.equal(reportReads, 1);
+});

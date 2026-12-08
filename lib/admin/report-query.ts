@@ -1,6 +1,7 @@
 // Shared by navigation prefetching, client queries, and server report caches.
 const parameters: Record<string, readonly string[]> = {
   overview: ["period", "from", "to"],
+  analytics: ["period", "from", "to"],
   users: [
     "q",
     "page",
@@ -44,7 +45,7 @@ export function adminReportParams(resource: string, search: string) {
   const source = new URLSearchParams(search);
   const params = new URLSearchParams();
   const defaults: Record<string, string> = {
-    period: "30d",
+    period: resource === "analytics" ? "7d" : "30d",
     currency: "USD",
     page: "1",
     pageSize: "25",

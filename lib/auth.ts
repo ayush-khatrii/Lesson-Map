@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 import { betterAuth } from "better-auth";
+import { captureProductEvents, signupEvent } from "@/lib/posthog-product-events";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { db } from "@/lib/prisma";
 import { emailAuthOptions } from "@/lib/auth-email";
@@ -26,6 +27,10 @@ export const auth = betterAuth({
         select: { id: true },
       }),
     sendEmailAction,
+    async (user, ctx) => {
+      const event = await signupEvent(ctx);
+      if (event) await captureProductEvents(user.id, event);
+    },
   ),
   rateLimit: {
     enabled: true,

@@ -39,6 +39,10 @@ function load(file, overrides = {}, globals = {}) {
         if (id === "next/server")
           return { NextResponse: { json: Response.json.bind(Response) } };
         if (id === "next/cache") return { revalidateTag() {} };
+        if (id === "better-auth/api") return require(id);
+        if (id === "@/lib/posthog-server") return { getPostHogServer: () => null };
+        if (id === "@/lib/posthog-product-events")
+          return load("lib/posthog-product-events.ts", overrides);
         if (id === "@/lib/course-cache")
           return { userCoursesTag: (id) => `user-courses:${id}` };
         if (id === "@/lib/ai/schema") return require("./helpers/ai-schema.cjs");
@@ -91,6 +95,7 @@ function importFixture({
   let created = 0;
   let fetched = 0;
   const imports = new Map();
+  const events = [];
   const youtube = load("lib/youtube.ts");
   const db = {
     user: {
@@ -124,6 +129,12 @@ function importFixture({
     "@/lib/launch-access": access(signedOut ? null : "user-1"),
     "@/lib/course-access": { lockCourseOwner: async () => user },
     "@/lib/youtube-course": load("lib/youtube-course.ts"),
+    "@/lib/posthog-server": {
+      getPostHogServer: () => ({
+        capture: (event) => events.push(event),
+        flush: async () => {},
+      }),
+    },
     "next/cache": {
       revalidateTag() {
         if (failCache) throw new Error("Cache unavailable");
@@ -152,6 +163,7 @@ function importFixture({
   return {
     route,
     user,
+    events,
     stats: () => ({ created, fetched }),
     body: (id = "00000000-0000-4000-8000-000000000001") =>
       request({
@@ -169,6 +181,9 @@ test("Free playlist import is charged once and repeated requests replay the cour
   assert.equal((await replay.json()).courseId, (await first.json()).courseId);
   assert.equal(f.user.youtubeImports, 1);
   assert.deepEqual(f.stats(), { created: 1, fetched: 1 });
+  assert.deepEqual(f.events.map(({ event }) => event), ["course_created", "youtube_playlist_imported"]);
+  assert.equal(f.events[0].properties.source, "youtube");
+  assert.equal(f.events[0].properties.course_id, "course-1");
 });
 test("two concurrent Free imports cannot consume more than one allowance", async () => {
   const f = importFixture();
@@ -189,6 +204,7 @@ test("failed imports do not consume the allowance or create partial courses", as
   assert.equal(body.requestId, "00000000-0000-4000-8000-000000000001");
   assert.equal(f.user.youtubeImports, 0);
   assert.equal(f.stats().created, 0);
+  assert.equal(f.events.length, 0);
 });
 test("cache invalidation failure preserves success and safe request replay", async () => {
   const f = importFixture({ failCache: true });
