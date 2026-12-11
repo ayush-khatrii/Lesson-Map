@@ -18,7 +18,6 @@ import { adminReportOptions } from "@/lib/admin/report-options";
 import {
   BookOpen,
   ChartNoAxesCombined,
-  ChevronRight,
   CircleDollarSign,
   ExternalLink,
   LayoutGrid,
@@ -28,7 +27,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -188,7 +186,7 @@ function AdminShellContent({
     void queryClient.prefetchQuery(adminReportOptions(resource));
   }
   const links = (compact = false) => (
-    <nav aria-label="Business dashboard" className="space-y-1 px-2">
+    <nav aria-label="Admin navigation" className="space-y-1 px-2">
       {navigation.map(({ label, href, icon: Icon }) => (
         <div key={href}>
           {href === "/dashboard/admin/settings" && (
@@ -204,9 +202,9 @@ function AdminShellContent({
             href={href}
             aria-current={path === href ? "page" : undefined}
             className={cn(
-              "flex h-10 items-center gap-2.5 rounded-md px-3 text-sm font-medium lg:text-base transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              "flex h-10 items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               path === href
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground",
               compact && "justify-center px-0",
             )}
@@ -245,12 +243,8 @@ function AdminShellContent({
               </>
             )}
           </div>
-          {!collapsed && (
-            <p className="px-5 pb-2 pt-5 text-xs lg:text-sm font-medium uppercase tracking-wider text-muted-foreground">
-              Business workspace
-            </p>
-          )}
-          <div className={cn("flex-1", collapsed && "pt-4")}>
+
+          <div className="flex-1 pt-4">
             {links(collapsed)}
           </div>
           <div className="space-y-1 border-t p-2">
@@ -258,7 +252,7 @@ function AdminShellContent({
               href="/dashboard"
               title="Creator workspace"
               className={cn(
-                "flex h-9 items-center gap-2 rounded-md px-3 text-xs lg:text-sm text-muted-foreground hover:bg-muted",
+                "flex h-9 items-center gap-2 rounded-md px-3 text-xs text-muted-foreground hover:bg-muted",
                 collapsed && "justify-center px-0",
               )}
             >
@@ -269,7 +263,7 @@ function AdminShellContent({
               variant="ghost"
               size="sm"
               className={cn(
-                "h-9 w-full justify-start text-xs lg:text-sm text-muted-foreground",
+                "h-9 w-full justify-start text-xs text-muted-foreground",
                 collapsed && "justify-center px-0",
               )}
               onClick={toggleSidebar}
@@ -291,13 +285,13 @@ function AdminShellContent({
               collapsed && "justify-center",
             )}
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs lg:text-sm font-semibold">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
               {user.name.slice(0, 2).toUpperCase()}
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <p className="truncate text-xs lg:text-sm font-medium">{user.name}</p>
-                <p className="text-xs lg:text-sm text-muted-foreground">
+                <p className="truncate text-xs font-medium">{user.name}</p>
+                <p className="text-xs text-muted-foreground">
                   {user.role === "SUPER_ADMIN"
                     ? "Super admin"
                     : "Administrator"}
@@ -329,17 +323,12 @@ function AdminShellContent({
                   <SheetHeader className="border-b px-5 pb-4">
                     <SheetTitle className="flex items-center gap-2 pr-7 text-left text-base">
                       <BrandMark />
-                      <span>
-                        LessonMap{" "}
-                        <span className="font-normal text-muted-foreground">
-                          Business
-                        </span>
-                      </span>
+                      <span>LessonMap</span>
                     </SheetTitle>
                   </SheetHeader>
                   <div className="pt-4">{links()}</div>
                   <Link
-                    className="mt-8 flex items-center gap-2 px-5 text-xs lg:text-sm text-muted-foreground"
+                    className="mt-8 flex items-center gap-2 px-5 text-xs text-muted-foreground"
                     href="/dashboard"
                   >
                     <ExternalLink className="size-4" />
@@ -347,17 +336,9 @@ function AdminShellContent({
                   </Link>
                 </SheetContent>
               </Sheet>
-              <span className="hidden text-xs lg:text-sm text-muted-foreground sm:inline">
-                Business
-              </span>
-              <ChevronRight className="hidden size-3 text-muted-foreground sm:block" />
-              <span className="text-sm font-medium lg:text-base">{current}</span>
+              <span className="text-sm font-medium">{current}</span>
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
-              <span className="mr-2 hidden items-center gap-1.5 text-xs lg:text-sm text-muted-foreground md:flex">
-                <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                Private workspace
-              </span>
               <ThemeToggle />
               <Button
                 size="icon"
@@ -383,8 +364,7 @@ function AdminShellContent({
           <section className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6">
             {children}
           </section>
-          <footer className="flex flex-wrap justify-between gap-2 border-t px-6 py-3 text-xs lg:text-sm text-muted-foreground">
-            <span>LessonMap · Business dashboard</span>
+          <footer className="flex flex-wrap justify-between gap-2 border-t px-6 py-3 text-xs text-muted-foreground">
             <span>Financial amounts include tax · Asia/Kolkata</span>
           </footer>
         </div>

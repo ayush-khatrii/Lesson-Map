@@ -80,7 +80,7 @@
   --sidebar-accent-foreground: var(--primary-text);
   --accent: color-mix(in oklch, var(--primary) 12%, var(--background));
   --ring: var(--primary-text);
-  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-1: var(--primary);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);

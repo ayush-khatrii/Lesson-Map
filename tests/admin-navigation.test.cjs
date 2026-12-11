@@ -120,7 +120,7 @@ test("admin sidebar links prefetch routes and report data before navigation", ()
     children: "Report",
   }));
   assert.match(html, /<aside[\s\S]+src="\/logo-2\.png"/);
-  assert.match(html, /lg:text-base[^"]*"[^>]*>Overview/);
+  assert.doesNotMatch(html, /Private workspace|Business workspace|Business dashboard/i);
   const navigation = links.filter(link => link.href.startsWith("/dashboard/admin"));
   for (const link of navigation) {
     assert.equal(link.prefetch, true, link.href);

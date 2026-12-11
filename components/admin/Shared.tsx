@@ -152,8 +152,8 @@ export function PageHeading({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight lg:text-2xl">{title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground lg:text-base">{description}</p>
+        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       </div>
       <div className="flex items-center gap-2">{children}</div>
     </div>
@@ -182,7 +182,7 @@ export function Panel({
       {title && (
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold lg:text-base">{title}</h2>
+            <h2 className="text-sm font-semibold">{title}</h2>
             {description && (
               <p className="mt-0.5 text-xs lg:text-sm text-muted-foreground">
                 {description}
@@ -219,9 +219,9 @@ export function Metric({
     <Card className="gap-0 rounded-lg p-4 shadow-none">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs lg:text-sm font-medium text-muted-foreground">{label}</p>
-        <span className="text-muted-foreground [&_svg]:size-4">{icon}</span>
+        <span className="text-primary-text [&_svg]:size-4">{icon}</span>
       </div>
-      <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">
+      <p className="mt-3 text-xl font-semibold tracking-tight tabular-nums">
         {value}
       </p>
       <div className="mt-2 flex min-h-4 flex-wrap items-center gap-1.5 text-xs lg:text-sm text-muted-foreground">
