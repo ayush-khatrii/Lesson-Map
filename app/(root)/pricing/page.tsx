@@ -159,7 +159,7 @@ const PricingPage = () => {
           </p>
         )}
 
-        <div className="grid items-stretch gap-6 md:grid-cols-2">
+        <div className="grid divide-y divide-border border border-border md:grid-cols-2 md:divide-x md:divide-y-0">
           {plans.map((plan) => {
             const isCurrentPlan = Boolean(currentPlan === plan.type);
             const hasPaidPlan = Boolean(currentPlan && currentPlan !== "FREE");
@@ -185,14 +185,12 @@ const PricingPage = () => {
                 key={plan.type}
                 aria-label={plan.name}
                 className={cn(
-                  "relative flex min-w-0 flex-col rounded-xl border border-border bg-card p-6 sm:p-8",
-                  plan.isPopular
-                    ? "bg-muted/30"
-                    : "bg-card",
+                  "grid min-w-0 content-start p-6 sm:p-8 md:row-span-5 md:grid-rows-subgrid",
+                  plan.isPopular ? "bg-muted/30" : "bg-background",
                 )}
               >
-                <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-xl font-semibold tracking-tight">
+                <div className="flex min-h-7 flex-wrap items-center gap-2">
+                  <h2 className="text-base font-semibold tracking-tight">
                     {plan.name}
                   </h2>
                   <div className="flex flex-wrap items-center gap-2">
@@ -217,16 +215,40 @@ const PricingPage = () => {
                     )}
                   </div>
                 </div>
-                <p className="mt-3 min-h-12 text-sm leading-6 text-muted-foreground">
-                  {plan.description}
-                </p>
-                <div className="mb-6 mt-8 flex items-baseline gap-1.5">
+                <div className="mt-3 flex items-baseline gap-1.5">
                   <span className="text-4xl font-medium tracking-tight sm:text-5xl">
                     {plan.price}
                   </span>
                   <span className="text-sm text-muted-foreground">
                     {plan.period}
                   </span>
+                </div>
+                <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                  {plan.description}
+                </p>
+                <div className="mt-6 border-t border-border pt-6">
+                  <p className="mb-5 text-xs text-muted-foreground">
+                    {plan.isPopular
+                      ? "For publishing and growing your audience:"
+                      : "Start creating with:"}
+                  </p>
+                  <ul className="space-y-3">
+                    {plan.features.map((feature) => (
+                      <li
+                        key={feature}
+                        className="flex items-start gap-2.5 text-sm leading-5"
+                      >
+                        <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary-text">
+                          <Check
+                            aria-hidden="true"
+                            className="size-2.5"
+                            strokeWidth={2.5}
+                          />
+                        </span>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
                 <Button
                   onClick={() =>
@@ -235,7 +257,7 @@ const PricingPage = () => {
                       : handlePurchase(plan.type)
                   }
                   variant={plan.isPopular ? "default" : "outline"}
-                  className="h-10 w-full rounded-lg text-sm font-medium"
+                  className="mt-8 h-10 justify-self-start rounded-full px-5 text-sm font-medium"
                   aria-current={isCurrentPlan ? "true" : undefined}
                   disabled={
                     isCheckingPlan ||
@@ -255,31 +277,6 @@ const PricingPage = () => {
                   )}
                   {buttonLabel}
                 </Button>
-
-                <div className="mt-7 flex-1 border-t border-border pt-6">
-                  <p className="mb-5 text-xs text-muted-foreground">
-                    {plan.isPopular
-                      ? "For publishing and growing your audience:"
-                      : "Start creating with:"}
-                  </p>
-                  <ul className="space-y-3.5">
-                    {plan.features.map((feature) => (
-                      <li
-                        key={feature}
-                        className="flex items-start gap-2.5 text-sm leading-5"
-                      >
-                        <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary-text">
-                          <Check
-                            aria-hidden="true"
-                            className="size-2.5"
-                            strokeWidth={2.5}
-                          />
-                        </span>
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               </article>
             );
           })}
