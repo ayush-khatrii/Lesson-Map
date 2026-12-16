@@ -159,7 +159,7 @@ const PricingPage = () => {
           </p>
         )}
 
-        <div className="grid divide-y divide-border border border-border md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="grid divide-y divide-border border border-border lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           {plans.map((plan) => {
             const isCurrentPlan = Boolean(currentPlan === plan.type);
             const hasPaidPlan = Boolean(currentPlan && currentPlan !== "FREE");
@@ -185,7 +185,7 @@ const PricingPage = () => {
                 key={plan.type}
                 aria-label={plan.name}
                 className={cn(
-                  "grid min-w-0 content-start p-6 sm:p-8 md:row-span-5 md:grid-rows-subgrid",
+                  "grid min-w-0 content-start p-6 sm:p-8 lg:row-span-5 lg:grid-rows-subgrid",
                   plan.isPopular ? "bg-muted/30" : "bg-background",
                 )}
               >
@@ -280,6 +280,17 @@ const PricingPage = () => {
               </article>
             );
           })}
+          <article
+            aria-label="Pro"
+            className="bg-background p-6 sm:p-8 lg:row-span-5"
+          >
+            <div className="flex min-h-7 flex-wrap items-center gap-2">
+              <h2 className="text-base font-semibold tracking-tight">Pro</h2>
+              <Badge variant="secondary" className="rounded-md text-xs font-normal">
+                Coming soon
+              </Badge>
+            </div>
+          </article>
         </div>
 
         <section
