@@ -6,7 +6,7 @@ export const PLAN_PRICING = {
   billingPeriod: "month",
   plans: {
     FREE: { name: "Free", amount: 0 },
-    CREATOR: { name: "Creator", amount: 15 },
+    CREATOR: { name: "Creator", amount: 9 },
   },
 } as const;
 

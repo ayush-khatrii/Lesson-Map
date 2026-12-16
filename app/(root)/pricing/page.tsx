@@ -223,9 +223,14 @@ const PricingPage = () => {
                     {plan.period}
                   </span>
                 </div>
-                <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                  {plan.description}
-                </p>
+                <div className="mt-4 space-y-2 text-sm leading-6">
+                  {plan.type === "CREATOR" && (
+                    <p className="font-medium text-primary-text">
+                      The price goes up when early-bird pricing ends.
+                    </p>
+                  )}
+                  <p className="text-muted-foreground">{plan.description}</p>
+                </div>
                 <div className="mt-6 border-t border-border pt-6">
                   <p className="mb-5 text-xs text-muted-foreground">
                     {plan.isPopular
