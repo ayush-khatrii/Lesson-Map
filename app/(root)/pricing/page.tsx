@@ -118,7 +118,7 @@ const PricingPage = () => {
   };
   return (
     <section className="pb-16 pt-28 sm:pb-20 sm:pt-32">
-      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-10 max-w-xl text-center sm:mb-12">
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Try and share. Then grow your audience.
@@ -185,11 +185,11 @@ const PricingPage = () => {
                 key={plan.type}
                 aria-label={plan.name}
                 className={cn(
-                  "grid min-w-0 content-start p-6 sm:p-8 lg:row-span-5 lg:grid-rows-subgrid",
+                  "grid min-w-0 content-start p-6 sm:p-8 lg:row-span-5 lg:p-6 xl:p-8 lg:grid-rows-subgrid",
                   plan.isPopular ? "bg-muted/30" : "bg-background",
                 )}
               >
-                <div className="flex min-h-7 flex-wrap items-center gap-2">
+                <div className="flex min-h-7 flex-wrap content-start items-center gap-2">
                   <h2 className="text-base font-semibold tracking-tight">
                     {plan.name}
                   </h2>
@@ -282,7 +282,7 @@ const PricingPage = () => {
           })}
           <article
             aria-label="Pro"
-            className="bg-background p-6 sm:p-8 lg:row-span-5"
+            className="bg-background p-6 sm:p-8 lg:row-span-5 lg:p-6 xl:p-8"
           >
             <div className="flex min-h-7 flex-wrap items-center gap-2">
               <h2 className="text-base font-semibold tracking-tight">Pro</h2>
