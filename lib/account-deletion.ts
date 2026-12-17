@@ -108,30 +108,6 @@ async function deleteUploads(userId: string) {
     await remove(legacy.slice(offset, offset + 1000));
 }
 
-async function deleteAnalytics(userId: string) {
-  if (!process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim()) return;
-  const project = process.env.POSTHOG_PROJECT_ID?.trim();
-  const key = process.env.POSTHOG_PERSONAL_API_KEY?.trim();
-  if (!project || !key) throw new Error("PostHog deletion credentials are missing");
-
-  const region = process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.") ? "eu" : "us";
-  const host = process.env.POSTHOG_API_HOST?.trim() || `https://${region}.posthog.com`;
-  const path = `/api/projects/${encodeURIComponent(project)}/persons/`;
-  const lookup = new URL(path, host);
-  lookup.searchParams.set("distinct_id", userId);
-  const headers = { Authorization: `Bearer ${key}` };
-  const response = await fetch(lookup, { headers, signal: AbortSignal.timeout(8_000) });
-  if (!response.ok) throw new Error("Could not look up PostHog person");
-  const { results } = await response.json() as { results: { id: string }[] };
-  for (const person of results) {
-    const target = new URL(`${path}${encodeURIComponent(person.id)}/`, host);
-    target.searchParams.set("delete_events", "true");
-    target.searchParams.set("delete_recordings", "true");
-    const result = await fetch(target, { method: "DELETE", headers, signal: AbortSignal.timeout(8_000) });
-    if (!result.ok && result.status !== 404) throw new Error("PostHog refused deletion");
-  }
-}
-
 export async function processAccountDeletion(userId: string) {
   const now = new Date();
   const lockedUntil = new Date(now.getTime() + 6 * 60_000);
@@ -160,8 +136,6 @@ export async function processAccountDeletion(userId: string) {
     }
     step = "uploads";
     await deleteUploads(userId);
-    step = "analytics";
-    await deleteAnalytics(userId);
     step = "database";
     await db.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "user" WHERE id = ${userId} FOR UPDATE`;
