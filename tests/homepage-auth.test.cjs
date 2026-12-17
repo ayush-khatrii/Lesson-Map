@@ -35,7 +35,6 @@ function navbarFixture({
   session = null,
   pending = false,
   mounted = false,
-  allowSession = false,
 } = {}) {
   let sessionReads = 0;
   let signOutCalls = 0;
@@ -84,14 +83,11 @@ function navbarFixture({
         useReducedMotion: () => true,
       },
       "@/lib/utils": { cn: (...values) => values.filter(Boolean).join(" ") },
+      "posthog-js": { reset: () => {} },
       sonner: { toast: { error: () => {} } },
       "@/lib/auth-client": {
         useSession: () => {
           sessionReads++;
-          assert.ok(
-            allowSession,
-            "public navigation must not subscribe to authentication",
-          );
           return { data: session, isPending: pending };
         },
         signOut: async () => {
@@ -131,41 +127,33 @@ const session = {
   },
 };
 
-test("marketing layout selects public navigation without subscribing to authentication", () => {
-  const f = navbarFixture();
+test("marketing pages show the signed-in account and dashboard navigation", () => {
+  const f = navbarFixture({ session, mounted: true });
   const html = f.renderPublicLayout();
-  assert.equal(f.sessionReads(), 0);
-  assert.match(html, /Start now/);
+  assert.equal(f.sessionReads(), 1);
+  assert.match(html, /Test User/);
+  assert.match(html, /test@example.com/);
+  assert.match(html, /Dashboard/);
+  assert.doesNotMatch(html, /Start now/);
   assert.match(html, /Page content/);
 });
 
-for (const currentSession of [null, session]) {
-  test(`public navbar immediately shows Start now without session reads (${currentSession ? "signed in" : "guest"})`, () => {
-    const f = navbarFixture({ session: currentSession });
-    const html = f.render({ mode: "public" });
-    assert.equal(f.sessionReads(), 0);
-    assert.match(html, /Start now/);
-    assert.doesNotMatch(html, /Loading account|Open profile menu|Dashboard/);
-    const start = f.links.filter((link) => link.href === "/start");
-    assert.equal(start.length, 1);
-    assert.equal(start[0].prefetch, false);
-    assert.equal(
-      start[0].className,
-      undefined,
-      "Start now text must not be hidden on mobile",
-    );
-    for (const href of ["/", "/about", "/examples", "/pricing"]) {
-      assert.equal(
-        f.links.filter((link) => link.href === href).length,
-        2,
-        "desktop and mobile links are preserved",
-      );
-    }
-  });
-}
+test("marketing pages show Start now for guests on desktop and mobile", () => {
+  const f = navbarFixture({ mounted: true });
+  const html = f.renderPublicLayout();
+  assert.match(html, /Start now/);
+  assert.doesNotMatch(html, /Loading account|Dashboard/);
+  const start = f.links.filter((link) => link.href === "/start");
+  assert.equal(start.length, 1);
+  assert.equal(start[0].prefetch, false);
+  assert.equal(start[0].className, undefined);
+  for (const href of ["/", "/about", "/examples", "/pricing"]) {
+    assert.equal(f.links.filter((link) => link.href === href).length, 2);
+  }
+});
 
 test("default account navbar preserves profile links and sign-out", async () => {
-  const f = navbarFixture({ session, mounted: true, allowSession: true });
+  const f = navbarFixture({ session, mounted: true });
   const html = f.render({});
   assert.equal(f.sessionReads(), 1);
   assert.match(html, /test@example.com/);
@@ -184,9 +172,9 @@ test("default account navbar preserves profile links and sign-out", async () => 
 });
 
 test("account navbar still handles pending sessions and signed-out users", () => {
-  const pending = navbarFixture({ pending: true, allowSession: true });
+  const pending = navbarFixture({ pending: true });
   assert.match(pending.render({}), /Loading account/);
-  const guest = navbarFixture({ mounted: true, allowSession: true });
+  const guest = navbarFixture({ mounted: true });
   assert.match(guest.render({}), /Start now/);
   assert.equal(
     guest.links.find((link) => link.href === "/start").prefetch,

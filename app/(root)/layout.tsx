@@ -10,7 +10,7 @@ export default function RootLayout({
 }>) {
   return (
     <section className="min-h-screen bg-background text-foreground overflow-hidden">
-      <Navbar mode="public" />
+      <Navbar />
       {children}
       <Footer />
     </section>

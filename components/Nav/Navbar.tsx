@@ -47,7 +47,6 @@ const publicLinks = [
 
 type NavbarProps = {
   className?: string;
-  mode?: "public" | "account";
 };
 
 function StartLink() {
@@ -60,22 +59,7 @@ function StartLink() {
   );
 }
 
-export default function Navbar({ className, mode = "account" }: NavbarProps) {
-  // Public pages never mount the component that subscribes to the session.
-  if (mode === "public") {
-    return (
-      <NavbarShell
-        className={className}
-        links={publicLinks}
-        accountControls={<StartLink />}
-      />
-    );
-  }
-
-  return <AccountNavbar className={className} />;
-}
-
-function AccountNavbar({ className }: Pick<NavbarProps, "className">) {
+export default function Navbar({ className }: NavbarProps) {
   const { data: session, isPending } = useSession();
   const [mounted, setMounted] = useState(false);
 
