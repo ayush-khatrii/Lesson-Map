@@ -23,6 +23,7 @@ export type EmailEvent = Recipient &
       }
     | { action: "PASSWORD_RESET_REQUESTED"; resetUrl: string }
     | { action: "PASSWORD_RESET_COMPLETED" }
+    | { action: "ACCOUNT_DELETION_CODE"; code: string }
   );
 
 export type EmailResult =

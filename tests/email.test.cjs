@@ -125,6 +125,7 @@ test("all registered actions select fixed senders, subjects, replyTo and escaped
       ...welcome,
       action,
       paymentId: "pay_test",
+      code: "012345",
       periodEnd: "2099-12-01T00:00:00Z",
       plan: "CREATOR",
       resetUrl:

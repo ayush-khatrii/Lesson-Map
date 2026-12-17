@@ -43,9 +43,11 @@ function harness(overrides = {}, options = {}) {
         if (id === "@/lib/prisma") return { db: { user: { findUnique: async () => options.active ?
           { plan: "CREATOR", subscriptionStatus: "active",
             subscriptionCancelAtPeriodEnd: options.scheduled ?? false,
-            subscriptionCurrentPeriodEnd: new Date(Date.now() + 86400000) } : { plan: "FREE" } } } };
+            subscriptionCurrentPeriodEnd: new Date(Date.now() + 86400000) } : { plan: "FREE", deletion: options.deletion } } } };
         if (id === "next/headers") return { headers: async () => new Headers() };
-        if (id === "next/server") return { NextResponse: { json: (body, init) => Response.json(body, init) } };
+        if (id === "@/lib/posthog-server") return { getPostHogServer: () => null };
+        if (id === "@/lib/posthog-logger") return { logToPostHog: () => {}, flushPostHogLogs: () => {} };
+        if (id === "next/server") return { after: () => {}, NextResponse: { json: (body, init) => Response.json(body, init) } };
         throw new Error(`Unexpected import ${id}`);
       },
     });
@@ -135,5 +137,11 @@ test("Professional is retained internally but cannot create a new Dodo checkout"
  test("Creator checkout requires its configured product", async () => {
   const h = harness({ DODO_PRODUCT_CREATOR: "" });
   assert.equal((await h.post()).status, 503);
+  assert.equal(h.calls.length, 0);
+});
+
+test("an account awaiting deletion cannot start checkout", async () => {
+  const h = harness({}, { deletion: { requestedAt: new Date() } });
+  assert.equal((await h.post()).status, 409);
   assert.equal(h.calls.length, 0);
 });

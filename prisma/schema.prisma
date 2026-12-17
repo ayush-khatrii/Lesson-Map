@@ -15,6 +15,7 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @default(now()) @updatedAt
+  deletion      AccountDeletion?
   Course        Course[]
   accounts      Account[]
   sessions      Session[]
@@ -416,4 +417,19 @@ model BillingEmail {
   lastError String?
 
   @@index([completedAt, nextAttemptAt])
+}
+
+model AccountDeletion {
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String
+  codeHash    String
+  attempts    Int       @default(0)
+  issuedAt    DateTime
+  requestedAt DateTime?
+  uploadSafeAt DateTime?
+  nextAttemptAt DateTime @default(now())
+  lockedUntil DateTime?
+
+  @@index([requestedAt, nextAttemptAt])
 }

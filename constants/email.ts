@@ -46,6 +46,11 @@ export const EMAIL_ACTIONS = {
     from: "LessonMap Accounts <accounts@lessonmap.org>",
     subject: "Reset your LessonMap password",
   },
+  ACCOUNT_DELETION_CODE: {
+    enabled: true,
+    from: "LessonMap Accounts <accounts@lessonmap.org>",
+    subject: "Your LessonMap account deletion code",
+  },
   PASSWORD_RESET_COMPLETED: {
     enabled: true,
     from: "LessonMap Accounts <accounts@lessonmap.org>",

@@ -23,6 +23,7 @@ import UpdateProfileForm from "@/components/forms/UpdateProfileForm";
 import UpdateSocialLinksForm from "@/components/forms/UpdateSocialLinksForm";
 import ChangePasswordForm from "@/components/forms/ChangePasswordForm";
 import SettingsTabs from "@/components/settings/SettingsTabs";
+import DeleteAccount from "@/components/settings/DeleteAccount";
 import BillingTab from "@/components/settings/BillingTab";
 import ToggleCoursePublicButton from "@/components/ToggleCoursePublicButton";
 import { effectiveAiPlan } from "@/lib/ai/schema";
@@ -231,6 +232,7 @@ export default async function SettingsPage({ searchParams }: {
                     </div>
                   )}
                 </section>
+                <DeleteAccount email={user.email} />
               </>
             }
             billing={

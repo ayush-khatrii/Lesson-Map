@@ -51,10 +51,14 @@ export async function POST(req: NextRequest) {
         subscriptionCancelAtPeriodEnd: true,
         subscriptionCurrentPeriodEnd: true,
         customerId: true,
+        deletion: { select: { requestedAt: true } },
       },
     });
     if (!existingSubscription) {
       return NextResponse.json({ error: "User not found." }, { status: 404 });
+    }
+    if (existingSubscription.deletion?.requestedAt) {
+      return NextResponse.json({ error: "Account deletion is in progress." }, { status: 409 });
     }
     if (effectiveAiPlan(existingSubscription) !== "FREE") {
       return NextResponse.json(
