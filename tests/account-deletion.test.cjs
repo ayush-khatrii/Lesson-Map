@@ -15,7 +15,10 @@ function load(file, dependencies) {
   });
   vm.runInNewContext(outputText, {
     module, exports: module.exports, AbortSignal, Buffer,
-    process: { env: { BETTER_AUTH_SECRET: "test-only-key" } },
+    process: { env: {
+      BETTER_AUTH_SECRET: "test-only-key",
+      NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: "test-analytics-token",
+    } },
     console: { error() {} },
     require(id) {
       if (id in dependencies) return dependencies[id];
