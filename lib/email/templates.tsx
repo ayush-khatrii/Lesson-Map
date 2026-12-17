@@ -74,6 +74,12 @@ export function emailContent(event: EmailEvent, origin: string) {
       href = event.resetUrl;
       button = "Reset your password";
       break;
+    case "ACCOUNT_DELETION_CODE":
+      heading = "Confirm account deletion";
+      message = `Your confirmation code is ${event.code}. It expires in 10 minutes. Enter it only in LessonMap if you requested permanent account deletion.`;
+      href = new URL("/settings?tab=settings", origin).href;
+      button = "Open account settings";
+      break;
     case "PASSWORD_RESET_COMPLETED":
       heading = "Your password was reset";
       message =
